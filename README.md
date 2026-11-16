@@ -1,0 +1,1 @@
+# Teknoloji-Magazasi-DBMS_PROJES-
