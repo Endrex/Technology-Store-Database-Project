@@ -1,1 +1,1 @@
-# Teknoloji-Magazasi-DBMS_PROJES-
+# Technology Store Database Project
