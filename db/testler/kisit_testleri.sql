@@ -1,0 +1,1 @@
+-- Kasitli yanlis veriyle kisit testleri T1-T4: FK, CHECK, UNIQUE, filtreli UNIQUE (Asama 2)

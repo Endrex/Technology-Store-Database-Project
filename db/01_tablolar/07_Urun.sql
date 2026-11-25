@@ -1,0 +1,1 @@
+-- Urun tablosu: CREATE TABLE dbo.Urun (Dokuman 5.5, kisit adlari 6.4)

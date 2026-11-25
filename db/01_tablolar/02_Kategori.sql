@@ -1,0 +1,1 @@
+-- Kategori tablosu: CREATE TABLE dbo.Kategori (Dokuman 5.3, kisit adlari 6.4)

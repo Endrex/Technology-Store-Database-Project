@@ -1,0 +1,1 @@
+-- Marka tablosu: CREATE TABLE dbo.Marka (Dokuman 5.4, kisit adlari 6.4)

@@ -1,0 +1,1 @@
+-- SatisDetay tablosu: CREATE TABLE dbo.SatisDetay (Dokuman 5.9, kisit adlari 6.4)

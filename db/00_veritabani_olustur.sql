@@ -1,0 +1,1 @@
+-- Varsa eski TeknolojiMagazasi veritabanini siler, yeniden olusturur ve secer (Dokuman 13.2)

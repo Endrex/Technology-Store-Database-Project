@@ -1,0 +1,1 @@
+-- SilinmisMusteriKayitlari tablosu: CREATE TABLE dbo.SilinmisMusteriKayitlari (Dokuman 5.13, kisit adlari 6.4)

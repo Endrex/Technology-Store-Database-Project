@@ -1,0 +1,1 @@
+-- FK ve arama sutunlarina elle acilan index'ler (Dokuman 6.3)

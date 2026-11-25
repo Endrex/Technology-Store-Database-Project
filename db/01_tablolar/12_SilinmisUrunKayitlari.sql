@@ -1,0 +1,1 @@
+-- SilinmisUrunKayitlari tablosu: CREATE TABLE dbo.SilinmisUrunKayitlari (Dokuman 5.12, kisit adlari 6.4)

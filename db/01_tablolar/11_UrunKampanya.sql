@@ -1,0 +1,1 @@
+-- UrunKampanya tablosu: CREATE TABLE dbo.UrunKampanya (Dokuman 5.11, kisit adlari 6.4)
