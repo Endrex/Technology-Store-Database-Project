@@ -1,0 +1,1 @@
+-- Satis tablosu: CREATE TABLE dbo.Satis (Dokuman 5.8, kisit adlari 6.4)

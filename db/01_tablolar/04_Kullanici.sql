@@ -1,0 +1,1 @@
+-- Kullanici tablosu: CREATE TABLE dbo.Kullanici (Dokuman 5.2, kisit adlari 6.4)

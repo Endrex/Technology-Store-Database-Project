@@ -1,0 +1,1 @@
+-- Rol tablosu: CREATE TABLE dbo.Rol (Dokuman 5.1, kisit adlari 6.4)

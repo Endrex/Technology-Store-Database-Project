@@ -1,0 +1,1 @@
+-- MusteriTelefon tablosu: CREATE TABLE dbo.MusteriTelefon (Dokuman 5.7, kisit adlari 6.4)

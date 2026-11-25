@@ -1,0 +1,1 @@
+-- Musteri tablosu: CREATE TABLE dbo.Musteri (Dokuman 5.6, kisit adlari 6.4)

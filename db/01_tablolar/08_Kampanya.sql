@@ -1,0 +1,1 @@
+-- Kampanya tablosu: CREATE TABLE dbo.Kampanya (Dokuman 5.10, kisit adlari 6.4)
