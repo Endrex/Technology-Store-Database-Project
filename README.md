@@ -1,1 +1,1 @@
-# Technology Store Database Project
+Technology Store Database Project
