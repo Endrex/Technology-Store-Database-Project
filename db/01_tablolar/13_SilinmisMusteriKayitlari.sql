@@ -6,7 +6,7 @@ CREATE TABLE dbo.SilinmisMusteriKayitlari (
     Soyad            NVARCHAR(50)      NOT NULL,
     Telefonlar       VARCHAR(200)      NULL,       -- STRING_AGG ile birlesik
     Email            VARCHAR(100)      NULL,       -- UNIQUE yok (bilincli)
-    Sehir            NVARCHAR(50)      NOT NULL,
+    Il            NVARCHAR(50)      NOT NULL,
     Ilce             NVARCHAR(50)      NOT NULL,
     KayitTarihi      DATETIME2(0)      NOT NULL,
     SilinmeTarihi    DATETIME2(0)      NOT NULL CONSTRAINT DF_SilinmisMusteri_SilinmeTarihi DEFAULT SYSDATETIME(),
