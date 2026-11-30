@@ -1,6 +1,8 @@
 -- 04_trg_SatisDetay_Guncelle.sql : AFTER UPDATE (tamamlayici)
 -- Adet/BirimFiyat degisirse fark stoga ve Satis.ToplamTutar'a yansitilir.
--- Satir anahtari (SatisID, UrunID) degistirilemez (50004).
+-- Satir anahtari (SatisID, UrunID) degistirilemez (50004). Kontrol bilerek UPDATE(sutun) ile yapilir:
+-- sutun SET'te gecerse ayni degeri yazsa bile reddedilir. Degerleri karsilastirmak (inserted EXCEPT deleted)
+-- iki satirin anahtarlarini takas eden bir UPDATE'i yakalayamaz; o durumda stok yanlis urune yazilirdi.
 CREATE OR ALTER TRIGGER dbo.trg_SatisDetay_Guncelle
 ON dbo.SatisDetay
 AFTER UPDATE
@@ -31,21 +33,24 @@ BEGIN
     JOIN deleted d ON d.SatisID = i.SatisID AND d.UrunID = i.UrunID
     GROUP BY i.SatisID;
 
-    -- Adet artiyorsa stok yetmeli
-    IF EXISTS (
-        SELECT 1 FROM @StokFarki f
-        JOIN dbo.Urun u ON u.UrunID = f.UrunID
-        WHERE f.Fark > u.StokAdedi
-    )
-    BEGIN
-        IF @@TRANCOUNT > 0 ROLLBACK TRANSACTION;
-        THROW 50001, N'Yetersiz stok.', 1;
-    END;
+    -- Stok kontrolu ve degisiklik tek UPDATE'te (eszamanli satista yaris olmasin, bkz. trg_SatisDetay_Ekle).
+    -- Adet azaliyorsa Fark negatiftir, kosul her zaman saglanir ve stok geri artar.
+    DECLARE @UrunSayisi INT, @GuncellenenUrunSayisi INT;
+    SELECT @UrunSayisi = COUNT(*) FROM @StokFarki;
 
     UPDATE u
     SET    u.StokAdedi = u.StokAdedi - f.Fark
     FROM   dbo.Urun u
-    JOIN   @StokFarki f ON f.UrunID = u.UrunID;
+    JOIN   @StokFarki f ON f.UrunID = u.UrunID
+    WHERE  u.StokAdedi >= f.Fark;
+
+    SET @GuncellenenUrunSayisi = @@ROWCOUNT;
+
+    IF @GuncellenenUrunSayisi < @UrunSayisi
+    BEGIN
+        IF @@TRANCOUNT > 0 ROLLBACK TRANSACTION;
+        THROW 50001, N'Yetersiz stok.', 1;
+    END;
 
     UPDATE s
     SET    s.ToplamTutar = s.ToplamTutar + t.Fark

@@ -5,7 +5,7 @@ CREATE TABLE dbo.Musteri (
     Ad          NVARCHAR(50)      NOT NULL,
     Soyad       NVARCHAR(50)      NOT NULL,
     Email       VARCHAR(100)      NULL,
-    Il       NVARCHAR(50)      NOT NULL,
+    Il          NVARCHAR(50)      NOT NULL,
     Ilce        NVARCHAR(50)      NOT NULL,
     KayitTarihi DATETIME2(0)      NOT NULL CONSTRAINT DF_Musteri_KayitTarihi DEFAULT SYSDATETIME(),
     CONSTRAINT PK_Musteri       PRIMARY KEY (MusteriID),

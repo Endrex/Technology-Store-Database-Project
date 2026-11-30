@@ -9,7 +9,10 @@ BEGIN
     SET NOCOUNT ON;
 
     IF EXISTS (SELECT 1 FROM dbo.Satis s JOIN deleted d ON d.MusteriID = s.MusteriID)
+    BEGIN
+        IF @@TRANCOUNT > 0 ROLLBACK TRANSACTION;
         THROW 50002, N'Satışı olan müşteri silinemez.', 1;
+    END;
 
     INSERT INTO dbo.SilinmisMusteriKayitlari
         (MusteriID, Ad, Soyad, Telefonlar, Email, Il, Ilce, KayitTarihi, SilenKullanici)
