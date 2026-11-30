@@ -1,6 +1,6 @@
--- 02_usp_UrunAra.sql : R2 Urun arama (Dokuman 8)
--- @UrunAdi bos (NULL ya da '') / @KategoriID NULL / @MarkaID NULL ise o filtre uygulanmaz.
--- UrunAdi icin ON ESLESME (LIKE 'metin%'); % _ [ duz karakter sayilir.
+-- 02_usp_UrunAra.sql : R2 Urun arama
+-- Bos birakilan parametreye gore filtrelenmez. Urun adi "metin ile baslayan" diye aranir.
+-- Kullanici % _ [ yazarsa bunlar joker degil, normal karakter olarak aranir.
 CREATE OR ALTER PROCEDURE dbo.usp_UrunAra
     @UrunAdi    NVARCHAR(100) = NULL,
     @KategoriID INT           = NULL,
@@ -9,6 +9,7 @@ AS
 BEGIN
     SET NOCOUNT ON;
 
+    -- bosluklari kirp, bos metni NULL yap; % _ [ karakterlerini normal karaktere cevir
     DECLARE @AdKalip NVARCHAR(400) = NULLIF(LTRIM(RTRIM(@UrunAdi)), N'');
     SET @AdKalip = REPLACE(REPLACE(REPLACE(@AdKalip, N'[', N'[[]'), N'%', N'[%]'), N'_', N'[_]');
 
@@ -23,6 +24,6 @@ BEGIN
       AND (@KategoriID IS NULL OR u.KategoriID = @KategoriID)
       AND (@MarkaID    IS NULL OR u.MarkaID    = @MarkaID)
     ORDER BY k.KategoriAdi, m.MarkaAdi, u.UrunAdi, u.UrunID
-    OPTION (RECOMPILE);
+    OPTION (RECOMPILE);   -- her aramada parametreye gore plan secilsin
 END
 GO

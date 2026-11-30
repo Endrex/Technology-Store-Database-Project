@@ -1,5 +1,5 @@
--- 01_vw_KritikStok.sql : R4 Kritik stok (stok <= 5)
--- Siralama view'da yapilmaz; kullanan sorgu/backend ORDER BY ekler.
+-- 01_vw_KritikStok.sql : R4 Stogu 5 ve altinda olan urunler
+-- View'da ORDER BY olmaz; siralamayi kullanan sorgu yapar.
 CREATE OR ALTER VIEW dbo.vw_KritikStok
 AS
 SELECT u.UrunAdi,
