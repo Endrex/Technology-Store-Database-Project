@@ -1,7 +1,10 @@
 -- 01_trg_SatisDetay_Ekle.sql : AFTER INSERT (cekirdek trigger)
--- 1) Stok yeterli mi? (ayni urunden birden cok satir olabilir -> Adet toplami alinir)
--- 2) Urun.StokAdedi eklenen adet kadar azalir
--- 3) Satis.ToplamTutar eklenen satirlarin Adet * BirimFiyat toplami kadar artar
+-- 1) Urun.StokAdedi eklenen adet kadar azalir; stok yetmiyorsa hic dusulmez
+-- 2) Satis.ToplamTutar eklenen satirlarin Adet * BirimFiyat toplami kadar artar
+-- Ayni satista ayni urun iki satir olamaz (PK), ama toplu eklemede farkli satislar ayni urunu
+-- icerebilir; bu yuzden adetler UrunID bazinda toplanir.
+-- Stok kontrolu ve dusme tek UPDATE'te yapilir (WHERE StokAdedi >= ToplamAdet). UPDATE satiri
+-- kilitledigi icin ayni anda gelen ikinci satis birincinin bitmesini bekler ve guncel stogu gorur.
 -- Yetersiz stokta transaction geri alinir ve THROW 50001 firlatilir.
 CREATE OR ALTER TRIGGER dbo.trg_SatisDetay_Ekle
 ON dbo.SatisDetay
@@ -10,22 +13,32 @@ AS
 BEGIN
     SET NOCOUNT ON;
 
-    IF EXISTS (
-        SELECT 1
-        FROM (SELECT UrunID, SUM(Adet) AS ToplamAdet FROM inserted GROUP BY UrunID) i
-        JOIN dbo.Urun u ON u.UrunID = i.UrunID
-        WHERE u.StokAdedi < i.ToplamAdet
-    )
-    BEGIN
-        IF @@TRANCOUNT > 0 ROLLBACK TRANSACTION;
-        THROW 50001, N'Yetersiz stok.', 1;
-    END;
+    IF NOT EXISTS (SELECT 1 FROM inserted) RETURN;
+
+    DECLARE @Istenen TABLE (UrunID INT PRIMARY KEY, ToplamAdet INT NOT NULL);
+    DECLARE @UrunSayisi INT, @DusulenUrunSayisi INT;
+
+    INSERT INTO @Istenen (UrunID, ToplamAdet)
+    SELECT UrunID, SUM(Adet)
+    FROM inserted
+    GROUP BY UrunID;
+
+    SET @UrunSayisi = @@ROWCOUNT;
 
     UPDATE u
     SET    u.StokAdedi = u.StokAdedi - i.ToplamAdet
     FROM   dbo.Urun u
-    JOIN  (SELECT UrunID, SUM(Adet) AS ToplamAdet FROM inserted GROUP BY UrunID) i
-           ON i.UrunID = u.UrunID;
+    JOIN   @Istenen i ON i.UrunID = u.UrunID
+    WHERE  u.StokAdedi >= i.ToplamAdet;
+
+    SET @DusulenUrunSayisi = @@ROWCOUNT;
+
+    -- Stogu yetmeyen urun varsa onun satiri guncellenmemistir
+    IF @DusulenUrunSayisi < @UrunSayisi
+    BEGIN
+        IF @@TRANCOUNT > 0 ROLLBACK TRANSACTION;
+        THROW 50001, N'Yetersiz stok.', 1;
+    END;
 
     UPDATE s
     SET    s.ToplamTutar = s.ToplamTutar + t.Tutar

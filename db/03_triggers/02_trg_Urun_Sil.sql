@@ -10,7 +10,10 @@ BEGIN
     SET NOCOUNT ON;
 
     IF EXISTS (SELECT 1 FROM dbo.SatisDetay sd JOIN deleted d ON d.UrunID = sd.UrunID)
+    BEGIN
+        IF @@TRANCOUNT > 0 ROLLBACK TRANSACTION;
         THROW 50003, N'Satışı olan ürün silinemez.', 1;
+    END;
 
     INSERT INTO dbo.SilinmisUrunKayitlari
         (UrunID, KategoriID, MarkaID, UrunAdi, Fiyat, StokAdedi, GarantiSuresi, EklenmeTarihi, SilenKullanici)
