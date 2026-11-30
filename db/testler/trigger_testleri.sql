@@ -1,24 +1,18 @@
--- trigger_testleri.sql : 5 trigger'in testleri
--- Calistirma: SSMS'te dosyayi acilir, F5. Sonuclar Messages sekmesinde GECTI / KALDI olarak yazilir.
--- Her senaryo BEGIN TRAN ... ROLLBACK icinde kendi minimal test verisiyle calisir;
--- veritabaninda hicbir sey kalmaz, ornek veri olsa da olmasa da calisir.
+-- trigger_testleri.sql : 5 trigger'in testleri (Asama 3)
+-- SSMS'te F5, sonuclar Messages'ta (GECTI / KALDI). Her test kendi verisini ekler, sonda ROLLBACK.
 -- db_kur.py bu klasoru calistirmaz!!!!
---
--- Test verisi (#TestVerisiKur her senaryoda yeniden olusturur):
---   Urun  @u1: Fiyat 100, Stok 5      Urun @u2: Fiyat 50, Stok 10
---   Musteri @mu ve ona ait iki bos satis: @s1, @s2 (ToplamTutar 0)
+-- Test verisi: @u1 (fiyat 100, stok 5), @u2 (fiyat 50, stok 10), @mu musteri, @s1 ve @s2 bos satis
 
 USE TeknolojiMagazasi;
 GO
 
--- Filtreli index (UX_Musteri_Email) olan tabloya yazmak icin bu iki ayar ON olmali.
--- SSMS ve pyodbc zaten ON acar; sqlcmd gibi araclarda kapali gelebilir.
+-- filtreli index icin gerekli (sqlcmd'de kapali geliyor)
 SET ANSI_NULLS ON;
 SET QUOTED_IDENTIFIER ON;
 SET NOCOUNT ON;
 GO
 
--- Yardimci: test verisini ekler. Gecici procedure (#) oturum kapaninca kendiliginden silinir.
+-- test verisi (# gecici procedure, oturum kapaninca silinir)
 IF OBJECT_ID(N'tempdb..#TestVerisiKur') IS NOT NULL DROP PROCEDURE #TestVerisiKur;
 GO
 CREATE PROCEDURE #TestVerisiKur
