@@ -4,7 +4,7 @@ CREATE TABLE dbo.SilinmisMusteriKayitlari (
     MusteriID        INT               NOT NULL,   -- eski kimligin duz kopyasi
     Ad               NVARCHAR(50)      NOT NULL,
     Soyad            NVARCHAR(50)      NOT NULL,
-    Telefonlar       VARCHAR(200)      NULL,       -- STRING_AGG ile birlesik
+    Telefonlar       VARCHAR(500)      NULL,       -- STRING_AGG ile birlesik
     Email            VARCHAR(100)      NULL,       -- UNIQUE yok (bilincli)
     Il            NVARCHAR(50)      NOT NULL,
     Ilce             NVARCHAR(50)      NOT NULL,
