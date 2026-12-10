@@ -1,8 +1,12 @@
 from fastapi import Depends, FastAPI
 
 from database import get_db
+from routers import auth
 
 app = FastAPI(title="Technology Store API")
+
+# Router'lari uygulamaya bagla
+app.include_router(auth.router)
 
 
 @app.get("/api/health", tags=["System"])

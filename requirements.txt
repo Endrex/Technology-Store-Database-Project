@@ -2,3 +2,6 @@ pyodbc
 python-dotenv
 fastapi
 uvicorn[standard]
+bcrypt
+PyJWT
+python-multipart
