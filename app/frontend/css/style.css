@@ -81,8 +81,16 @@ label.checkbox { display: flex; align-items: center; gap: 8px; } /* Onay kutusu 
 button:disabled { opacity: 0.5; cursor: not-allowed; } /* Kilitli butonlar soluk */
 button.secondary { background: #e5e7eb; color: #1f2937; } /* İptal gibi ikincil butonlar gri */
 
-.create-form { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; } /* Ekleme formu: 4 alan yan yana */
-.create-form button { grid-column: 1 / -1; } /* Ekle butonu tüm satırı kaplasın */
+.create-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; } /* Form alanları sığdığı kadar yan yana */
+.create-form > button, .create-form > .buttons { grid-column: 1 / -1; } /* Butonlar tüm satırı kaplasın */
+button.danger { background: #b91c1c; } /* Sil butonu kırmızı */
+td button { margin-right: 4px; } /* Tablodaki butonlar arasında boşluk */
+#site-header nav { flex-wrap: wrap; } /* Menü sığmazsa alt satıra geçsin */
+
+/* ---------- Müşteri formundaki telefon listesi ---------- */
+.phone-section { grid-column: 1 / -1; border: 1px solid #d1d5db; border-radius: 4px; padding: 8px 12px; } /* Tüm satırı kaplayan çerçeve */
+.phone-row { display: flex; gap: 8px; align-items: center; max-width: 360px; } /* Telefon kutusu ve Kaldır butonu yan yana */
+form .phone-row button, form #add-phone { width: auto; margin-top: 4px; } /* Bu butonlar tam genişlik olmasın */
 .buttons { display: flex; gap: 8px; } /* Kaydet ve İptal yan yana */
 
 table { width: 100%; border-collapse: collapse; margin-top: 12px; } /* Tablo tam genişlik, tek çizgi kenarlık */
