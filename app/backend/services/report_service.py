@@ -1,8 +1,9 @@
-# Rapor sonucundan PDF ve Excel dosyasi uretir.
+# Rapor sonucundan PDF, Excel ve CSV dosyasi uretir.
 # columns: [("UrunAdi", "Ürün Adı"), ...]  ->  (veritabanindaki sutun, gorunen baslik)
+import csv
 from datetime import date, datetime
 from decimal import Decimal
-from io import BytesIO
+from io import BytesIO, StringIO
 from xml.sax.saxutils import escape
 
 from openpyxl import Workbook
@@ -95,3 +96,14 @@ def create_excel(title: str, columns, rows) -> bytes:
     buffer = BytesIO()
     workbook.save(buffer)
     return buffer.getvalue()
+
+
+def create_csv(columns, rows) -> bytes:
+    """Noktali virgulle ayrilmis CSV uretir."""
+    text = StringIO(newline="")
+    writer = csv.writer(text, delimiter=";")
+    writer.writerow([header for field, header in columns])
+    for row in rows:
+        writer.writerow([getattr(row, field) for field, header in columns])
+    # utf-8-sig: dosyanin basina BOM koyar, Excel Turkce harfleri dogru acar
+    return text.getvalue().encode("utf-8-sig")
