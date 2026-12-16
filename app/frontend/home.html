@@ -1,0 +1,23 @@
+<!DOCTYPE html> <!-- Tarayıcıya bunun bir HTML5 sayfası olduğunu söyler -->
+<html lang="tr"> <!-- Sayfanın dili Türkçe -->
+<head>
+  <meta charset="UTF-8"> <!-- Türkçe karakterlerin doğru görünmesi için -->
+  <meta name="viewport" content="width=device-width, initial-scale=1"> <!-- Telefonda da düzgün ölçeklensin -->
+  <title>Ana Sayfa - Teknoloji Mağazası</title> <!-- Tarayıcı sekmesinde görünen başlık -->
+  <link rel="stylesheet" href="css/style.css"> <!-- Ortak görünüm dosyası -->
+</head>
+<body>
+  <header id="site-header"></header> <!-- Üst menü; içini layout.js doldurur -->
+
+  <main class="card"> <!-- Beyaz içerik kutusu -->
+    <h1 id="welcome">Yükleniyor...</h1> <!-- home.js "Hoş geldiniz, ..." yazana kadar bu görünür -->
+    <p>Rolünüz: <strong id="role"></strong></p> <!-- home.js rol adını buraya yazar -->
+    <h2>Yetkileriniz</h2> <!-- Yetki listesi başlığı -->
+    <ul id="permissions"></ul> <!-- home.js dört yetkiyi buraya satır satır ekler -->
+  </main>
+
+  <script src="js/api.js"></script> <!-- 1. Ortak istek ve token fonksiyonları -->
+  <script src="js/layout.js"></script> <!-- 2. Üst menü (api.js'i kullanır) -->
+  <script src="js/home.js"></script> <!-- 3. Sayfanın kendi davranışı (ikisini de kullanır) -->
+</body>
+</html>

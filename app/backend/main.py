@@ -1,4 +1,7 @@
+from pathlib import Path  # Dosya yollarini isletim sisteminden bagimsiz kurmak icin
+
 from fastapi import Depends, FastAPI
+from fastapi.staticfiles import StaticFiles  # Klasordeki HTML/CSS/JS dosyalarini sunar
 
 from database import get_db
 from routers import auth, roles, users
@@ -18,3 +21,9 @@ def health(connection=Depends(get_db)):
     cursor.execute("SELECT DB_NAME()")
     database = cursor.fetchone()[0]
     return {"status": "ok", "database": database}
+
+
+# On yuz dosyalarini sun: http://127.0.0.1:8000/
+# API yollarindan SONRA gelmeli; yoksa "/" her istegi yakalar ve /api/... calismaz.
+FRONTEND_DIR = Path(__file__).resolve().parents[1] / "frontend"  # main.py -> app/ -> app/frontend
+app.mount("/", StaticFiles(directory=FRONTEND_DIR, html=True), name="frontend")  # html=True: "/" acilinca index.html gelir
