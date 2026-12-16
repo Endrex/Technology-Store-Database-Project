@@ -18,8 +18,8 @@ function clearToken() { // Çıkışta veya oturum düşünce token'ı siler
 
 // Backend'in hata cevabından ekranda gösterilecek Türkçe mesajı seçer.
 function errorMessage(status, data) { // status: HTTP kodu, data: cevabın JSON gövdesi
-  if (status === 422) return "Girilen bilgileri kontrol edin."; // 422'de detail İngilizce bir liste, onu göstermeyiz
   if (data && typeof data.detail === "string") return data.detail; // Backend'in Türkçe mesajı varsa onu kullan
+  if (status === 422) return "Girilen bilgileri kontrol edin."; // Buraya gelen 422'de detail İngilizce bir liste, onu göstermeyiz
   return "Bir hata oluştu (" + status + ")."; // Mesaj yoksa genel bir hata yaz
 }
 
