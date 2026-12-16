@@ -104,10 +104,13 @@ async function loadLayout() {
     addMenuLink(nav, "Müşteriler", "customers.html");
     addMenuLink(nav, "Kampanyalar", "campaigns.html");
     addMenuLink(nav, "Silinen Kayıtlar", "deleted.html");
+    addMenuLink(nav, "Raporlar", "reports.html");
+    addMenuLink(nav, "İçe / Dışa Aktar", "import-export.html");
   }
   if (user.RolAdi === "Admin") { // Yönetim bağlantıları yalnızca Admin'e görünür (asıl kontrol backend'de)
     addMenuLink(nav, "Kullanıcılar", "users.html"); // Kullanıcı yönetimi sayfası
     addMenuLink(nav, "Yetkiler", "roles.html"); // Rol yetkileri sayfası
+    addMenuLink(nav, "Yedekleme", "backups.html"); // Yedek alma ve yedekten dönme
   }
   header.appendChild(nav); // Menüyü çubuğa ekle
 

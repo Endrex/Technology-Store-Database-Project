@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Yedekleme - Teknoloji Mağazası</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header id="site-header"></header>
+
+  <main class="card">
+    <h1>Yedekleme</h1>
+    <p class="muted">Yedekten dönülünce o yedekten sonra yapılan bütün değişiklikler geri alınır. Dönmeden önce otomatik bir güvenlik yedeği alınır.</p>
+    <p id="message" hidden></p>
+
+    <section id="content" hidden>
+      <button type="button" id="create-backup">Yedek Al</button>
+      <table>
+        <thead>
+          <tr><th>Dosya</th><th>Tarih</th><th>Boyut</th><th>İşlem</th></tr>
+        </thead>
+        <tbody id="backup-rows"></tbody>
+      </table>
+    </section>
+  </main>
+
+  <script src="js/api.js"></script>
+  <script src="js/layout.js"></script>
+  <script src="js/backups.js"></script>
+</body>
+</html>
