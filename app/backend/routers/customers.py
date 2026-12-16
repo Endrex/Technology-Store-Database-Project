@@ -26,10 +26,16 @@ def get_customer_or_404(connection, customer_id: int) -> CustomerOut:
     )
 
 
-def check_phones(phones: list[str]):
-    """Ayni telefon listede iki kez yazilmis mi?"""
+def check_phones(connection, phones: list[str], customer_id: int | None = None):
+    """Telefon listede iki kez yazilmis mi, baska bir musteride kayitli mi?
+    customer_id: guncellenen musteri; kendi numaralarini korumasi serbest."""
     if len(set(phones)) != len(phones):
         raise HTTPException(status_code=422, detail="Aynı telefon iki kez yazılmış.")
+
+    for phone in phones:
+        owner = customer_repository.get_phone_owner(connection, phone)
+        if owner is not None and owner.MusteriID != customer_id:
+            raise HTTPException(status_code=409, detail=f"{phone} başka bir müşteride kayıtlı.")
 
 
 @router.get("", response_model=list[CustomerListItem],
@@ -51,7 +57,7 @@ def get_customer(customer_id: int, connection=Depends(get_db)):
              dependencies=[Depends(require_permission("EklemeYetkisi"))])
 def create_customer(data: CustomerIn, connection=Depends(get_db)):
     """Yeni musteriyi telefonlariyla birlikte ekler."""
-    check_phones(data.Telefonlar)
+    check_phones(connection, data.Telefonlar)
     if data.Email and customer_repository.get_customer_by_email(connection, data.Email) is not None:
         raise HTTPException(status_code=409, detail="Bu e-posta zaten kayıtlı.")
 
@@ -68,7 +74,7 @@ def create_customer(data: CustomerIn, connection=Depends(get_db)):
 def update_customer(customer_id: int, data: CustomerIn, connection=Depends(get_db)):
     """Musterinin bilgilerini ve telefon listesini gunceller."""
     get_customer_or_404(connection, customer_id)
-    check_phones(data.Telefonlar)
+    check_phones(connection, data.Telefonlar, customer_id)
 
     # Ayni e-posta BASKA bir musteride varsa hata
     if data.Email:
