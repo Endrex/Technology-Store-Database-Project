@@ -14,23 +14,7 @@ const passwordForm = document.getElementById("password-form");
 
 let editingUser = null; // Düzenleme penceresinde açık olan kullanıcı
 
-// Rol listesini bir <select> kutusuna seçenek olarak ekler (roller GET /api/roles'tan gelir)
-function fillRoleSelect(select, roles) {
-  for (const role of roles) {
-    const option = document.createElement("option");
-    option.value = role.RolID;
-    option.textContent = role.RolAdi;
-    select.appendChild(option);
-  }
-}
-
-// Tablo satırına bir hücre ekler; metin textContent ile yazılır (innerHTML yok)
-function addCell(row, text) {
-  const cell = document.createElement("td");
-  cell.textContent = text;
-  row.appendChild(cell);
-  return cell;
-}
+// addCell, addButton, fillSelect ve formatDate layout.js'te tanımlı (tüm sayfalar kullanıyor)
 
 async function loadUsers() {
   const users = await apiRequest("/api/users");
@@ -44,12 +28,8 @@ async function loadUsers() {
     addCell(row, user.AdSoyad);
     addCell(row, user.RolAdi);
     addCell(row, user.Aktif ? "Aktif" : "Pasif");
-    addCell(row, new Date(user.OlusturmaTarihi).toLocaleDateString("tr-TR"));
-
-    const editButton = document.createElement("button");
-    editButton.textContent = "Düzenle";
-    editButton.addEventListener("click", () => openEditDialog(user));
-    addCell(row, "").appendChild(editButton);
+    addCell(row, formatDate(user.OlusturmaTarihi));
+    addButton(addCell(row, ""), "Düzenle", () => openEditDialog(user));
 
     tableBody.appendChild(row);
   }
@@ -153,8 +133,8 @@ async function initUsers() {
   await loadLayout();
   // Admin değilse burada 403 gelir: "Bu işlem için yetkiniz yok." (asıl kontrol backend'de)
   const roles = await apiRequest("/api/roles");
-  fillRoleSelect(createForm.RolID, roles);
-  fillRoleSelect(editForm.RolID, roles);
+  fillSelect(createForm.RolID, roles, "RolID", "RolAdi");
+  fillSelect(editForm.RolID, roles, "RolID", "RolAdi");
   await loadUsers();
   content.hidden = false;
 }

@@ -73,9 +73,7 @@ async function loadProducts() {
   tableBody.replaceChildren();
 
   if (products.length === 0) {
-    const row = document.createElement("tr");
-    addCell(row, "Ürün bulunamadı.").colSpan = 7;
-    tableBody.appendChild(row);
+    addEmptyRow(tableBody, "Ürün bulunamadı.", 7);
     return;
   }
 

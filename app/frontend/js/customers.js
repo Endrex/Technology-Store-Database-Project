@@ -156,9 +156,7 @@ async function loadCustomers() {
   tableBody.replaceChildren();
 
   if (customers.length === 0) {
-    const row = document.createElement("tr");
-    addCell(row, "Müşteri bulunamadı.").colSpan = 6;
-    tableBody.appendChild(row);
+    addEmptyRow(tableBody, "Müşteri bulunamadı.", 6);
     return;
   }
 

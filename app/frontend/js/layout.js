@@ -50,8 +50,21 @@ function fillSelect(select, items, valueField, textField) {
   }
 }
 
-function formatDate(value) { // "2026-12-16T10:30:00" -> "16.12.2026"
+function formatDate(value) { // "2026-12-16T10:30:00" veya "2026-12-16" -> "16.12.2026"
+  // Saatsiz tarih (kampanya tarihleri) doğrudan çevrilir; new Date() saat dilimi yüzünden günü kaydırabilir
+  if (value.length === 10) return value.split("-").reverse().join(".");
   return new Date(value).toLocaleDateString("tr-TR");
+}
+
+function formatDateTime(value) { // "2026-12-16T10:30:00" -> "16.12.2026 10:30:00"
+  return new Date(value).toLocaleString("tr-TR");
+}
+
+// Liste boşsa tabloya tek satırlık bilgi yazar. Ör: addEmptyRow(tbody, "Ürün bulunamadı.", 7)
+function addEmptyRow(tableBody, text, columnCount) {
+  const row = document.createElement("tr");
+  addCell(row, text).colSpan = columnCount;
+  tableBody.appendChild(row);
 }
 
 function formatMoney(value) { // 1234.5 -> "₺1.234,50"
@@ -84,10 +97,13 @@ async function loadLayout() {
   const nav = document.createElement("nav"); // Bağlantıları tutacak <nav> elemanı
   addMenuLink(nav, "Ana Sayfa", "home.html"); // Herkesin gördüğü bağlantı
   if (can(user, "OkumaYetkisi")) { // Okuma yetkisi olanlar katalog sayfalarını görür
+    addMenuLink(nav, "Satışlar", "sales.html");
     addMenuLink(nav, "Ürünler", "products.html");
     addMenuLink(nav, "Kategoriler", "categories.html");
     addMenuLink(nav, "Markalar", "brands.html");
     addMenuLink(nav, "Müşteriler", "customers.html");
+    addMenuLink(nav, "Kampanyalar", "campaigns.html");
+    addMenuLink(nav, "Silinen Kayıtlar", "deleted.html");
   }
   if (user.RolAdi === "Admin") { // Yönetim bağlantıları yalnızca Admin'e görünür (asıl kontrol backend'de)
     addMenuLink(nav, "Kullanıcılar", "users.html"); // Kullanıcı yönetimi sayfası

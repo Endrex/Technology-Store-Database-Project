@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Silinen Kayıtlar - Teknoloji Mağazası</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header id="site-header"></header>
+
+  <main class="card">
+    <h1>Silinen Kayıtlar</h1>
+    <p class="muted">Silinen ürün ve müşteriler veritabanındaki trigger'lar tarafından buraya arşivlenir. Bu sayfa sadece görüntüleme içindir.</p>
+    <p id="message" hidden></p>
+
+    <section id="content" hidden>
+      <h2>Silinen Ürünler</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Ürün</th><th>Kategori</th><th>Marka</th><th>Fiyat</th><th>Stok</th>
+            <th>Silinme zamanı</th><th>Silen kullanıcı</th>
+          </tr>
+        </thead>
+        <tbody id="deleted-product-rows"></tbody>
+      </table>
+
+      <h2>Silinen Müşteriler</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Ad Soyad</th><th>Telefonlar</th><th>E-posta</th><th>İl / İlçe</th>
+            <th>Silinme zamanı</th><th>Silen kullanıcı</th>
+          </tr>
+        </thead>
+        <tbody id="deleted-customer-rows"></tbody>
+      </table>
+    </section>
+  </main>
+
+  <script src="js/api.js"></script>
+  <script src="js/layout.js"></script>
+  <script src="js/deleted.js"></script>
+</body>
+</html>
