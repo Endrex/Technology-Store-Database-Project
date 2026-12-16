@@ -6,7 +6,7 @@ from fastapi import APIRouter, Depends, HTTPException, Response
 from database import get_db
 from dependencies import require_permission
 from repositories import customer_repository, product_repository, report_repository, sale_repository
-from services.report_service import create_excel, create_pdf
+from services.report_service import create_csv, create_excel, create_pdf
 
 # Raporlar yalnizca Okuma yetkisi ister
 router = APIRouter(
@@ -16,17 +16,19 @@ router = APIRouter(
 )
 
 # ?format= icin izin verilen degerler
-ReportFormat = Literal["json", "pdf", "xlsx"]
+ReportFormat = Literal["json", "pdf", "xlsx", "csv"]
 
 EXCEL_TYPE = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
 
 
 def send_report(format: ReportFormat, filename: str, title: str, columns, rows):
-    """Ayni sonucu istenen bicimde dondurur: ekran icin JSON, indirmek icin PDF ya da Excel."""
+    """Ayni sonucu istenen bicimde dondurur: ekran icin JSON, indirmek icin PDF, Excel ya da CSV."""
     if format == "pdf":
         content, media_type = create_pdf(title, columns, rows), "application/pdf"
     elif format == "xlsx":
         content, media_type = create_excel(title, columns, rows), EXCEL_TYPE
+    elif format == "csv":
+        content, media_type = create_csv(columns, rows), "text/csv"
     else:
         return [{field: getattr(row, field) for field, header in columns} for row in rows]
 
