@@ -1,7 +1,7 @@
 from fastapi import Depends, FastAPI
 
 from database import get_db
-from routers import auth, roles, users
+from routers import auth, brands, categories, products, roles, users
 
 app = FastAPI(title="Technology Store API")
 
@@ -9,6 +9,9 @@ app = FastAPI(title="Technology Store API")
 app.include_router(auth.router)
 app.include_router(users.router)
 app.include_router(roles.router)
+app.include_router(categories.router)
+app.include_router(brands.router)
+app.include_router(products.router)
 
 
 @app.get("/api/health", tags=["System"])
