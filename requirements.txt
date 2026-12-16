@@ -5,3 +5,5 @@ uvicorn[standard]
 bcrypt
 PyJWT
 python-multipart
+reportlab
+openpyxl

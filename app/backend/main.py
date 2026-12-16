@@ -4,7 +4,7 @@ from fastapi import Depends, FastAPI
 from fastapi.staticfiles import StaticFiles  # Klasordeki HTML/CSS/JS dosyalarini sunar
 
 from database import get_db
-from routers import auth, brands, campaigns, categories, customers, deleted, products, roles, sales, users
+from routers import auth, brands, campaigns, categories, customers, deleted, products, reports, roles, sales, users
 
 app = FastAPI(title="Technology Store API")
 
@@ -19,6 +19,7 @@ app.include_router(customers.router)
 app.include_router(campaigns.router)
 app.include_router(deleted.router)
 app.include_router(sales.router)
+app.include_router(reports.router)
 
 
 @app.get("/api/health", tags=["System"])
