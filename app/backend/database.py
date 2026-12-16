@@ -16,6 +16,12 @@ def open_connection():
     return pyodbc.connect(CONNECTION_STRING, autocommit=False)
 
 
+def open_master_connection():
+    """Yedekleme icin master veritabanina baglanir. autocommit acik: BACKUP ve RESTORE transaction istemez."""
+    master_string = CONNECTION_STRING.replace(f"DATABASE={DB_NAME};", "DATABASE=master;")
+    return pyodbc.connect(master_string, autocommit=True)
+
+
 def get_db():
     """FastAPI bagimliligi: her istege bir baglanti verir, istek bitince kapatir."""
     connection = open_connection()
