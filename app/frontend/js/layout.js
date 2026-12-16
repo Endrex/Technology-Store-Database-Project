@@ -1,6 +1,21 @@
 // layout.js: Giriş yapılmış sayfaların ortak üst menüsü (menü, kullanıcı adı, çıkış).
 // Her sayfa açılışında /api/auth/me çağrılır; gelen kullanıcı ve yetkiler sayfaya döndürülür.
 
+// Dört yetki alanı ve ekrandaki Türkçe adları (ana sayfa ve yetkiler sayfası kullanır)
+const PERMISSIONS = [
+  ["OkumaYetkisi", "Okuma"],
+  ["EklemeYetkisi", "Ekleme"],
+  ["GuncellemeYetkisi", "Güncelleme"],
+  ["SilmeYetkisi", "Silme"],
+];
+
+// Sayfadaki mesaj kutusuna başarı (yeşil) veya hata (kırmızı) mesajı yazar
+function showMessage(element, text, isError) {
+  element.textContent = text;
+  element.className = isError ? "error" : "success";
+  element.hidden = false;
+}
+
 function logout() { // Çıkış butonuna basılınca çalışır
   clearToken(); // Token'ı sil (backend'de çıkış adresi yok, JWT'yi silmek yeterli)
   window.location.href = "/"; // Giriş sayfasına dön

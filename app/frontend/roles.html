@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Yetkiler - Teknoloji Mağazası</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header id="site-header"></header>
+
+  <main class="card">
+    <h1>Yetkiler</h1>
+    <p class="muted">Rollerin yetkilerini işaretleyip "Kaydet"e basın. Admin rolü değiştirilemez.</p>
+    <p id="message" hidden></p>
+
+    <section id="content" hidden>
+      <table>
+        <thead>
+          <tr>
+            <th>Rol</th>
+            <th>Okuma</th>
+            <th>Ekleme</th>
+            <th>Güncelleme</th>
+            <th>Silme</th>
+            <th>İşlem</th>
+          </tr>
+        </thead>
+        <tbody id="role-rows"></tbody>
+      </table>
+    </section>
+  </main>
+
+  <script src="js/api.js"></script>
+  <script src="js/layout.js"></script>
+  <script src="js/roles.js"></script>
+</body>
+</html>

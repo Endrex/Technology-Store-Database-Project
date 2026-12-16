@@ -1,11 +1,6 @@
 // home.js: Ana sayfa. Hoş geldin mesajı ve giriş yapan kullanıcının rol yetkilerini gösterir.
 
-const PERMISSIONS = [ // Yetki alanları ve ekranda görünecek Türkçe adları
-  ["OkumaYetkisi", "Okuma"], // [JSON alan adı, ekrandaki ad]
-  ["EklemeYetkisi", "Ekleme"],
-  ["GuncellemeYetkisi", "Güncelleme"],
-  ["SilmeYetkisi", "Silme"],
-];
+// PERMISSIONS listesi layout.js'te tanımlı (yetkiler sayfası da kullanıyor)
 
 async function initHome() { // Sayfa açılınca çalışan ana fonksiyon
   const user = await loadLayout(); // Üst menüyü kur ve giriş yapan kullanıcıyı al (layout.js)
