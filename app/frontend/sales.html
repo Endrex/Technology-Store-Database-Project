@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Satışlar - Teknoloji Mağazası</title>
-  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/main.css">
 </head>
 <body>
   <header id="site-header"></header>
@@ -16,7 +16,7 @@
     <section id="content" hidden>
       <!-- Yeni satış: sadece EklemeYetkisi olanlara görünür.
            <form> kullanılmadı: adet kutusunda Enter'a basınca satış yanlışlıkla tamamlanmasın. -->
-      <section id="sale-section" hidden>
+      <section id="sale-section" class="box" hidden>
         <h2>Yeni Satış</h2>
         <div class="create-form">
           <label>Müşteri
@@ -42,12 +42,15 @@
 
         <table>
           <thead>
-            <tr><th>Ürün</th><th>Liste fiyatı</th><th>Adet</th><th>Ara toplam</th><th>İşlem</th></tr>
+            <tr><th>Ürün</th><th>Normal fiyat</th><th>İndirimli fiyat</th><th>Adet</th><th>Ara toplam</th><th>İşlem</th></tr>
           </thead>
           <tbody id="cart-rows"></tbody>
         </table>
-        <p><strong>Tahmini toplam: <span id="cart-total">₺0,00</span></strong></p>
-        <p class="muted">Kampanyadaki ürünlerin indirimi satış kaydedilirken backend tarafından uygulanır; kesin tutar kayıttan sonra gösterilir.</p>
+        <p>
+          Normal tutar: <span id="cart-normal">₺0,00</span><br>
+          İndirim: <span id="cart-discount">₺0,00</span><br>
+          <strong>Sepet tutarı: <span id="cart-total">₺0,00</span></strong>
+        </p>
         <button type="button" id="complete-sale">Satışı Tamamla</button>
       </section>
 
@@ -72,10 +75,10 @@
         <tbody id="sale-rows"></tbody>
       </table>
 
-      <!-- Satış detayı: "Detay" butonuna basınca veya yeni satış kaydedilince açılır -->
-      <section id="sale-detail" class="panel" hidden>
-        <h2 id="detail-title"></h2>
-        <button type="button" class="secondary" id="close-detail">Detayı Kapat</button>
+      <!-- Satış detayı penceresi: "Detay" butonuna basınca açılır (× butonunu layout.js ekler) -->
+      <dialog id="sale-detail">
+        <h2>Satış Detayı</h2>
+        <p class="dialog-message" hidden></p>
         <p id="detail-info"></p>
         <table>
           <thead>
@@ -84,12 +87,12 @@
           <tbody id="detail-rows"></tbody>
         </table>
         <p><strong>Toplam: <span id="detail-total"></span></strong></p>
-      </section>
+      </dialog>
     </section>
   </main>
 
-  <script src="js/api.js"></script>
-  <script src="js/layout.js"></script>
-  <script src="js/sales.js"></script>
+  <script src="js/api.js?v=3"></script>
+  <script src="js/layout.js?v=3"></script>
+  <script src="js/sales.js?v=3"></script>
 </body>
 </html>

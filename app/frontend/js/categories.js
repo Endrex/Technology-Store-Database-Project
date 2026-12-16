@@ -5,7 +5,8 @@
 const message = document.getElementById("message");
 const content = document.getElementById("content");
 const tableBody = document.getElementById("category-rows");
-const formSection = document.getElementById("form-section");
+const formDialog = document.getElementById("form-dialog");
+const newButton = document.getElementById("new-button");
 const form = document.getElementById("category-form");
 const formTitle = document.getElementById("form-title");
 const submitButton = document.getElementById("submit-button");
@@ -14,14 +15,13 @@ const cancelButton = document.getElementById("cancel-edit");
 let user = null;
 let editingId = null; // null: ekleme modu; sayı: düzenlenen kategorinin ID'si
 
-// Formu ekleme moduna döndürür. Ekleme yetkisi yoksa form gizlenir.
+// Formu ekleme moduna döndürür ve pencereyi kapatır
 function resetForm() {
   editingId = null;
   form.reset();
   formTitle.textContent = "Yeni Kategori";
   submitButton.textContent = "Ekle";
-  cancelButton.hidden = true;
-  formSection.hidden = !can(user, "EklemeYetkisi");
+  formDialog.close();
 }
 
 // Aynı formu düzenleme moduna alır ve seçilen kategoriyle doldurur
@@ -31,8 +31,7 @@ function startEdit(category) {
   form.Aciklama.value = category.Aciklama || "";
   formTitle.textContent = "Kategori Düzenle: " + category.KategoriAdi;
   submitButton.textContent = "Kaydet";
-  cancelButton.hidden = false;
-  formSection.hidden = false;
+  formDialog.showModal(); // Pencereyi aç, arka planı kilitle
   form.KategoriAdi.focus();
 }
 
@@ -91,11 +90,16 @@ form.addEventListener("submit", async (event) => {
 });
 
 cancelButton.addEventListener("click", resetForm);
+newButton.addEventListener("click", () => {
+  resetForm(); // Yarım kalmış bir düzenlemeden bilgi kalmasın
+  formDialog.showModal();
+});
 
 async function initCategories() {
   user = await loadLayout();
   resetForm();
   await loadCategories(); // Okuma yetkisi yoksa 403 mesajı gösterilir
+  newButton.hidden = !can(user, "EklemeYetkisi");
   content.hidden = false;
 }
 

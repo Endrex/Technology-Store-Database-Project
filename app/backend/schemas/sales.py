@@ -17,6 +17,12 @@ class SaleIn(BaseModel):
     Satirlar: list[SaleLineIn] = Field(min_length=1)      # en az bir urun
 
 
+class DiscountOut(BaseModel):
+    """Bugun indirimde olan bir urun."""
+    UrunID: int
+    IndirimliFiyat: float
+
+
 class SaleListItem(BaseModel):
     """Liste cevabi: usp_SatisRaporu'nun dondurdugu sutunlar."""
     model_config = ConfigDict(from_attributes=True)

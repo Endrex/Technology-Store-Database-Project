@@ -4,29 +4,32 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Markalar - Teknoloji Mağazası</title>
-  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/main.css">
 </head>
 <body>
   <header id="site-header"></header>
 
   <main class="card">
-    <h1>Markalar</h1>
+    <div class="page-head">
+      <h1>Markalar</h1>
+      <button type="button" id="new-button" hidden>+ Yeni Marka</button>
+    </div>
     <p id="message" hidden></p>
 
     <section id="content" hidden>
-      <!-- Aynı form hem ekleme hem düzenleme için kullanılır -->
-      <section id="form-section" hidden>
+      <!-- Pencere: "+ Yeni" veya "Düzenle" butonuyla açılır; aynı form ikisi için de kullanılır -->
+      <dialog id="form-dialog">
         <h2 id="form-title">Yeni Marka</h2>
+        <p class="dialog-message" hidden></p>
         <form id="brand-form" class="create-form">
           <label>Marka adı <input name="MarkaAdi" maxlength="50" required></label>
           <div class="buttons">
             <button type="submit" id="submit-button">Ekle</button>
-            <button type="button" class="secondary" id="cancel-edit" hidden>İptal</button>
+            <button type="button" class="secondary" id="cancel-edit">İptal</button>
           </div>
         </form>
-      </section>
+      </dialog>
 
-      <h2>Marka Listesi</h2>
       <table>
         <thead>
           <tr><th>Marka adı</th><th>İşlem</th></tr>
@@ -36,8 +39,8 @@
     </section>
   </main>
 
-  <script src="js/api.js"></script>
-  <script src="js/layout.js"></script>
-  <script src="js/brands.js"></script>
+  <script src="js/api.js?v=3"></script>
+  <script src="js/layout.js?v=3"></script>
+  <script src="js/brands.js?v=3"></script>
 </body>
 </html>

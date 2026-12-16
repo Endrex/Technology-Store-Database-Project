@@ -6,7 +6,8 @@
 const message = document.getElementById("message");
 const content = document.getElementById("content");
 const tableBody = document.getElementById("product-rows");
-const formSection = document.getElementById("form-section");
+const formDialog = document.getElementById("form-dialog");
+const newButton = document.getElementById("new-button");
 const form = document.getElementById("product-form");
 const formTitle = document.getElementById("form-title");
 const submitButton = document.getElementById("submit-button");
@@ -24,8 +25,7 @@ function resetForm() {
   form.reset(); // Garanti kutusu varsayılan 24'e döner
   formTitle.textContent = "Yeni Ürün";
   submitButton.textContent = "Ekle";
-  cancelButton.hidden = true;
-  formSection.hidden = !can(user, "EklemeYetkisi");
+  formDialog.close();
 }
 
 // Listede sadece kategori/marka ADI var; formdaki seçim kutuları için ID'ler lazım,
@@ -42,8 +42,7 @@ async function startEdit(productId) {
     form.GarantiSuresi.value = product.GarantiSuresi;
     formTitle.textContent = "Ürün Düzenle: " + product.UrunAdi;
     submitButton.textContent = "Kaydet";
-    cancelButton.hidden = false;
-    formSection.hidden = false;
+    formDialog.showModal(); // Pencereyi aç, arka planı kilitle
     form.UrunAdi.focus();
   } catch (error) {
     showMessage(message, error.message, true);
@@ -125,6 +124,10 @@ form.addEventListener("submit", async (event) => {
 });
 
 cancelButton.addEventListener("click", resetForm);
+newButton.addEventListener("click", () => {
+  resetForm(); // Yarım kalmış bir düzenlemeden bilgi kalmasın
+  formDialog.showModal();
+});
 
 filterForm.addEventListener("submit", (event) => {
   event.preventDefault();
@@ -151,6 +154,7 @@ async function initProducts() {
 
   resetForm();
   await loadProducts();
+  newButton.hidden = !can(user, "EklemeYetkisi");
   content.hidden = false;
 }
 

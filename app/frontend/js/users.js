@@ -6,6 +6,8 @@
 const message = document.getElementById("message");
 const content = document.getElementById("content");
 const tableBody = document.getElementById("user-rows");
+const newButton = document.getElementById("new-button");
+const createDialog = document.getElementById("create-dialog");
 const createForm = document.getElementById("create-form");
 const editDialog = document.getElementById("edit-dialog");
 const dialogMessage = document.getElementById("dialog-message");
@@ -36,6 +38,12 @@ async function loadUsers() {
 }
 
 // ---------- Ekleme ----------
+newButton.addEventListener("click", () => {
+  createForm.reset();
+  createDialog.showModal();
+});
+document.getElementById("cancel-create").addEventListener("click", () => createDialog.close());
+
 createForm.addEventListener("submit", async (event) => {
   event.preventDefault();
 
@@ -58,7 +66,7 @@ createForm.addEventListener("submit", async (event) => {
 
   try {
     await apiRequest("/api/users", { method: "POST", json: data });
-    createForm.reset();
+    createDialog.close();
     showMessage(message, data.KullaniciAdi + " kullanıcısı eklendi.", false);
     await loadUsers();
   } catch (error) {
@@ -136,6 +144,7 @@ async function initUsers() {
   fillSelect(createForm.RolID, roles, "RolID", "RolAdi");
   fillSelect(editForm.RolID, roles, "RolID", "RolAdi");
   await loadUsers();
+  newButton.hidden = false;
   content.hidden = false;
 }
 

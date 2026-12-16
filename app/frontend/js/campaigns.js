@@ -7,7 +7,8 @@
 const message = document.getElementById("message");
 const content = document.getElementById("content");
 const tableBody = document.getElementById("campaign-rows");
-const formSection = document.getElementById("form-section");
+const formDialog = document.getElementById("form-dialog");
+const newButton = document.getElementById("new-button");
 const form = document.getElementById("campaign-form");
 const formTitle = document.getElementById("form-title");
 const submitButton = document.getElementById("submit-button");
@@ -22,7 +23,7 @@ const productSelect = document.getElementById("product-select");
 
 let user = null;
 let editingId = null;      // null: ekleme modu; sayı: düzenlenen kampanyanın ID'si
-let openCampaignId = null; // Ürün paneli açık olan kampanyanın ID'si
+let openCampaignId = null; // Ürün penceresi açılan kampanyanın ID'si
 let allProducts = [];      // Ürün seçim kutusu için tüm ürünler
 
 // Bugünün tarihi "2026-12-16" biçiminde (kampanya tarihleriyle metin olarak karşılaştırmak için)
@@ -48,8 +49,7 @@ function resetForm() {
   form.reset();
   formTitle.textContent = "Yeni Kampanya";
   submitButton.textContent = "Ekle";
-  cancelButton.hidden = true;
-  formSection.hidden = !can(user, "EklemeYetkisi");
+  formDialog.close();
 }
 
 function startEdit(campaign) {
@@ -60,8 +60,7 @@ function startEdit(campaign) {
   form.BitisTarihi.value = campaign.BitisTarihi;
   formTitle.textContent = "Kampanya Düzenle: " + campaign.KampanyaAdi;
   submitButton.textContent = "Kaydet";
-  cancelButton.hidden = false;
-  formSection.hidden = false;
+  formDialog.showModal(); // Pencereyi aç, arka planı kilitle
   form.KampanyaAdi.focus();
 }
 
@@ -86,12 +85,11 @@ form.addEventListener("submit", async (event) => {
   try {
     if (editingId === null) {
       const created = await apiRequest("/api/campaigns", { method: "POST", json: data });
-      showMessage(message, "Kampanya eklendi. Aşağıdan ürünlerini ekleyebilirsiniz.", false);
-      renderPanel(created); // Ürünler sonradan eklendiği için paneli hemen aç
+      renderPanel(created); // Ürünler sonradan eklendiği için penceresini hemen aç
+      showMessage(panelMessage, "Kampanya eklendi. Şimdi ürünlerini ekleyebilirsiniz.", false);
     } else {
-      const updated = await apiRequest("/api/campaigns/" + editingId, { method: "PUT", json: data });
+      await apiRequest("/api/campaigns/" + editingId, { method: "PUT", json: data });
       showMessage(message, "Kampanya güncellendi.", false);
-      if (openCampaignId === updated.KampanyaID) renderPanel(updated); // Açık paneldeki oran/başlık da güncellensin
     }
     resetForm();
     await loadCampaigns();
@@ -101,6 +99,10 @@ form.addEventListener("submit", async (event) => {
 });
 
 cancelButton.addEventListener("click", resetForm);
+newButton.addEventListener("click", () => {
+  resetForm(); // Yarım kalmış bir düzenlemeden bilgi kalmasın
+  formDialog.showModal();
+});
 
 // ---------- Kampanya listesi ve silme ----------
 
@@ -110,7 +112,6 @@ async function deleteCampaign(campaign) {
     await apiRequest("/api/campaigns/" + campaign.KampanyaID, { method: "DELETE" });
     showMessage(message, "Kampanya silindi.", false);
     if (editingId === campaign.KampanyaID) resetForm();
-    if (openCampaignId === campaign.KampanyaID) closePanel();
     await loadCampaigns();
   } catch (error) {
     showMessage(message, error.message, true);
@@ -140,24 +141,18 @@ async function loadCampaigns() {
   }
 }
 
-// ---------- Kampanyanın ürünleri paneli ----------
+// ---------- Kampanyanın ürünleri penceresi ----------
 
 async function openPanel(campaignId) {
   try {
     const campaign = await apiRequest("/api/campaigns/" + campaignId);
     renderPanel(campaign);
-    panel.scrollIntoView({ behavior: "smooth" });
   } catch (error) {
     showMessage(message, error.message, true);
   }
 }
 
-function closePanel() {
-  openCampaignId = null;
-  panel.hidden = true;
-}
-
-// Paneli kampanyanın güncel hâliyle (GET veya POST cevabı) yeniden çizer
+// Pencereyi kampanyanın güncel hâliyle (GET veya POST cevabı) yeniden çizer
 function renderPanel(campaign) {
   openCampaignId = campaign.KampanyaID;
   panelTitle.textContent = campaign.KampanyaAdi + " (%" + campaign.IndirimOrani + " indirim) - Ürünler";
@@ -188,7 +183,7 @@ function renderPanel(campaign) {
   }
 
   addProductForm.hidden = !can(user, "GuncellemeYetkisi");
-  panel.hidden = false;
+  if (!panel.open) panel.showModal(); // Ürün ekleyip çıkarınca pencere zaten açıktır
 }
 
 addProductForm.addEventListener("submit", async (event) => {
@@ -222,8 +217,6 @@ async function removeProduct(campaign, product) {
   }
 }
 
-document.getElementById("close-panel").addEventListener("click", closePanel);
-
 // ---------- Sayfa açılışı ----------
 
 async function initCampaigns() {
@@ -231,6 +224,7 @@ async function initCampaigns() {
   resetForm();
   allProducts = await apiRequest("/api/products");
   await loadCampaigns();
+  newButton.hidden = !can(user, "EklemeYetkisi");
   content.hidden = false;
 }
 

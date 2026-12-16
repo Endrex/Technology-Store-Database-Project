@@ -12,7 +12,8 @@ const PHONE_PATTERN = /^0[0-9]{10}$/; // Backend ile aynı kural: 0 ile başlaya
 const message = document.getElementById("message");
 const content = document.getElementById("content");
 const tableBody = document.getElementById("customer-rows");
-const formSection = document.getElementById("form-section");
+const formDialog = document.getElementById("form-dialog");
+const newButton = document.getElementById("new-button");
 const form = document.getElementById("customer-form");
 const formTitle = document.getElementById("form-title");
 const submitButton = document.getElementById("submit-button");
@@ -60,8 +61,7 @@ function resetForm() {
   addPhoneInput(); // Yeni müşteri için bir boş telefon kutusu
   formTitle.textContent = "Yeni Müşteri";
   submitButton.textContent = "Ekle";
-  cancelButton.hidden = true;
-  formSection.hidden = !can(user, "EklemeYetkisi");
+  formDialog.close();
 }
 
 // Listede telefonlar tek metin ("0532..., 0216..."); düzenleme için liste hâli lazım,
@@ -83,8 +83,7 @@ async function startEdit(customerId) {
 
     formTitle.textContent = "Müşteri Düzenle: " + customer.Ad + " " + customer.Soyad;
     submitButton.textContent = "Kaydet";
-    cancelButton.hidden = false;
-    formSection.hidden = false;
+    formDialog.showModal(); // Pencereyi aç, arka planı kilitle
     form.Ad.focus();
   } catch (error) {
     showMessage(message, error.message, true);
@@ -178,6 +177,10 @@ async function loadCustomers() {
 
 document.getElementById("add-phone").addEventListener("click", () => addPhoneInput());
 cancelButton.addEventListener("click", resetForm);
+newButton.addEventListener("click", () => {
+  resetForm(); // Yarım kalmış bir düzenlemeden bilgi kalmasın
+  formDialog.showModal();
+});
 
 filterForm.addEventListener("submit", (event) => {
   event.preventDefault();
@@ -193,6 +196,7 @@ async function initCustomers() {
   user = await loadLayout();
   resetForm();
   await loadCustomers();
+  newButton.hidden = !can(user, "EklemeYetkisi");
   content.hidden = false;
 }
 

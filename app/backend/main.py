@@ -33,6 +33,17 @@ def health(connection=Depends(get_db)):
     return {"status": "ok", "database": database}
 
 
+@app.middleware("http")
+async def no_cache(request, call_next):
+    """Tarayici, sakladigi dosyayi kullanmadan once degisip degismedigini sorsun.
+    Yoksa guncellemeden sonra eski CSS/JS gorunebilir."""
+    response = await call_next(request)
+    response.headers["Cache-Control"] = "no-cache"
+    if request.url.path == "/home.html":  # Ana sayfa acilinca tarayicidaki eski kopyalari sildir
+        response.headers["Clear-Site-Data"] = '"cache"'
+    return response
+
+
 # On yuz dosyalarini sun: http://127.0.0.1:8000/
 # API yollarindan SONRA gelmeli; yoksa "/" her istegi yakalar ve /api/... calismaz.
 FRONTEND_DIR = Path(__file__).resolve().parents[1] / "frontend"  # main.py -> app/ -> app/frontend

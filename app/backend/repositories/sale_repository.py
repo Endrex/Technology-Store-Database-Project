@@ -16,6 +16,22 @@ def get_best_discount(connection, product_id: int):
     return cursor.fetchone()[0]
 
 
+def list_discounts(connection):
+    """Bugun indirimde olan urunler: fiyati ve en yuksek indirim orani (sepette gostermek icin)."""
+    cursor = connection.cursor()
+    cursor.execute(
+        """
+        SELECT u.UrunID, u.Fiyat, MAX(k.IndirimOrani) AS IndirimOrani
+        FROM dbo.Urun AS u
+        JOIN dbo.UrunKampanya AS uk ON uk.UrunID = u.UrunID
+        JOIN dbo.Kampanya AS k ON k.KampanyaID = uk.KampanyaID
+        WHERE CAST(SYSDATETIME() AS DATE) BETWEEN k.BaslangicTarihi AND k.BitisTarihi
+        GROUP BY u.UrunID, u.Fiyat
+        """
+    )
+    return cursor.fetchall()
+
+
 def create_sale(connection, customer_id: int, user_id: int, payment_type: str) -> int:
     """Satis basligini ekler, yeni SatisID'yi dondurur. ToplamTutar'i trigger yazar."""
     cursor = connection.cursor()
