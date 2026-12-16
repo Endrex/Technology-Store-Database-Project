@@ -79,6 +79,13 @@ def list_phones(connection, customer_id: int) -> list[str]:
     return [row.Telefon for row in cursor.fetchall()]
 
 
+def get_phone_owner(connection, phone: str):
+    """Bu telefon hangi musteride kayitli? Kimsede yoksa None."""
+    cursor = connection.cursor()
+    cursor.execute("SELECT MusteriID FROM dbo.MusteriTelefon WHERE Telefon = ?", phone)
+    return cursor.fetchone()
+
+
 def replace_phones(connection, customer_id: int, phones: list[str]):
     """Musterinin eski telefonlarini siler, yeni listeyi yazar."""
     cursor = connection.cursor()

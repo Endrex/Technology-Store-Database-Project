@@ -24,7 +24,8 @@ CREATE UNIQUE NONCLUSTERED INDEX UX_Musteri_Email ON dbo.Musteri (Email) WHERE E
 GO
 
 -- MusteriTelefon
-CREATE NONCLUSTERED INDEX IX_MusteriTelefon_Telefon ON dbo.MusteriTelefon (Telefon);   -- numaradan musteri bulma
+-- Bir telefon yalnizca bir musteride olabilir (PK yalnizca ayni musteriye tekrari engeller).
+CREATE UNIQUE NONCLUSTERED INDEX UX_MusteriTelefon_Telefon ON dbo.MusteriTelefon (Telefon);
 GO
 
 -- Satis
