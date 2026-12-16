@@ -2,8 +2,8 @@
 # Tum sorgular parametrelidir (?): kullanici girdisi SQL metnine eklenmez.
 
 USER_SELECT = """
-SELECT k.KullaniciID, k.KullaniciAdi, k.SifreHash, k.AdSoyad, k.Aktif,
-       r.RolAdi, r.OkumaYetkisi, r.EklemeYetkisi, r.GuncellemeYetkisi, r.SilmeYetkisi
+SELECT k.KullaniciID, k.KullaniciAdi, k.SifreHash, k.AdSoyad, k.Aktif, k.OlusturmaTarihi,
+       k.RolID, r.RolAdi, r.OkumaYetkisi, r.EklemeYetkisi, r.GuncellemeYetkisi, r.SilmeYetkisi
 FROM dbo.Kullanici AS k
 JOIN dbo.Rol AS r ON r.RolID = k.RolID
 """
@@ -41,5 +41,46 @@ def create_user(connection, role_id: int, username: str, password_hash: str, ful
         VALUES (?, ?, ?, ?)
         """,
         role_id, username, password_hash, full_name,
+    )
+    return cursor.fetchone()[0]
+
+
+def list_users(connection):
+    """Tum kullanicilari rol bilgileriyle, KullaniciID sirasiyla getirir."""
+    cursor = connection.cursor()
+    cursor.execute(USER_SELECT + "ORDER BY k.KullaniciID")
+    return cursor.fetchall()
+
+
+def update_user(connection, user_id: int, role_id: int, full_name: str, is_active: bool) -> int:
+    """Ad soyad, rol ve aktiflik durumunu gunceller. Etkilenen satir sayisini dondurur."""
+    cursor = connection.cursor()
+    cursor.execute(
+        "UPDATE dbo.Kullanici SET RolID = ?, AdSoyad = ?, Aktif = ? WHERE KullaniciID = ?",
+        role_id, full_name, is_active, user_id,
+    )
+    return cursor.rowcount
+
+
+def update_password(connection, user_id: int, password_hash: str) -> int:
+    """Sifre hash'ini degistirir. Etkilenen satir sayisini dondurur."""
+    cursor = connection.cursor()
+    cursor.execute(
+        "UPDATE dbo.Kullanici SET SifreHash = ? WHERE KullaniciID = ?",
+        password_hash, user_id,
+    )
+    return cursor.rowcount
+
+
+def count_active_admins(connection) -> int:
+    """Aktif Admin kullanici sayisi (son Admin korumasi icin)."""
+    cursor = connection.cursor()
+    cursor.execute(
+        """
+        SELECT COUNT(*)
+        FROM dbo.Kullanici AS k
+        JOIN dbo.Rol AS r ON r.RolID = k.RolID
+        WHERE r.RolAdi = N'Admin' AND k.Aktif = 1
+        """
     )
     return cursor.fetchone()[0]

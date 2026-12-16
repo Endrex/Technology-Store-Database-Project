@@ -14,7 +14,7 @@ oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/api/auth/login", auto_error=Fals
 
 
 def unauthorized() -> HTTPException:
-    """Token yok ya da gecersiz oldugunda donecek 401 hatasi (Dokuman 10.4)."""
+    """Token yok ya da gecersiz oldugunda donecek 401 hatasi."""
     return HTTPException(
         status_code=status.HTTP_401_UNAUTHORIZED,
         detail="Oturum açın.",
@@ -43,4 +43,45 @@ def get_current_user(
     if user is None or not user.Aktif:
         raise unauthorized()
 
+    return user
+
+
+# Yetkilendirme (authorization)
+
+ADMIN_ROLE = "Admin"
+
+# Rol tablosundaki yetki bitleri / Sütun adlarıyla aynı isimlendirmeyi verdim.
+PERMISSIONS = ("OkumaYetkisi", "EklemeYetkisi", "GuncellemeYetkisi", "SilmeYetkisi")
+
+
+def forbidden() -> HTTPException:
+    """Kimlik belli ama yetki yok: 403."""
+    return HTTPException(
+        status_code=status.HTTP_403_FORBIDDEN,
+        detail="Bu işlem için yetkiniz yok.",
+    )
+
+
+def require_permission(permission: str):
+    """Verilen yetki bitini kontrol eden bir bagimlilik uretir.
+    Kullanim: user=Depends(require_permission("SilmeYetkisi"))"""
+    if permission not in PERMISSIONS:
+        # Yazim hatasi uygulama acilirken yakalansin (orn. "SilmeYetkis")
+        raise ValueError(f"Bilinmeyen yetki: {permission}")
+
+    def checker(user=Depends(get_current_user)):
+        # Admin her seyi yapabilir; bitlere bakilmaz
+        if user.RolAdi == ADMIN_ROLE: #  Biri rol düzenleme ekranından yanlışlıkla Admin rolünün bitlerini 0 yaparsa, Admin kendi sistemine kilitlenmesin.
+            return user
+        if not getattr(user, permission):
+            raise forbidden()
+        return user
+
+    return checker
+
+
+def require_admin(user=Depends(get_current_user)):
+    """Yalnizca Admin rolu: kullanici yonetimi, rol yetkileri, yedekleme."""
+    if user.RolAdi != ADMIN_ROLE:
+        raise forbidden()
     return user
