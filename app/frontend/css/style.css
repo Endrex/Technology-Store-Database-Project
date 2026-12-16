@@ -1,6 +1,7 @@
 /* style.css: Tüm sayfaların ortak görünümü. Her HTML dosyası bu tek dosyayı kullanır. */
 
 * { box-sizing: border-box; } /* Genişliğe kenar boşluğu ve çerçeve de dahil olsun, hesap kolaylaşır */
+[hidden] { display: none !important; } /* hidden özelliği, display veren sınıflarda (ör. .create-form) da her zaman gizlesin */
 
 body {
   margin: 0; /* Tarayıcının varsayılan kenar boşluğunu kaldır */
@@ -86,6 +87,8 @@ button.secondary { background: #e5e7eb; color: #1f2937; } /* İptal gibi ikincil
 button.danger { background: #b91c1c; } /* Sil butonu kırmızı */
 td button { margin-right: 4px; } /* Tablodaki butonlar arasında boşluk */
 #site-header nav { flex-wrap: wrap; } /* Menü sığmazsa alt satıra geçsin */
+
+.panel { margin-top: 24px; padding-top: 8px; border-top: 2px solid #1e3a8a; } /* Kampanya ürünleri paneli */
 
 /* ---------- Müşteri formundaki telefon listesi ---------- */
 .phone-section { grid-column: 1 / -1; border: 1px solid #d1d5db; border-radius: 4px; padding: 8px 12px; } /* Tüm satırı kaplayan çerçeve */
