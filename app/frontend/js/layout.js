@@ -16,6 +16,48 @@ function showMessage(element, text, isError) {
   element.hidden = false;
 }
 
+// Kullanıcının bir yetkisi var mı? Admin her şeyi yapabilir (backend de böyle kontrol eder).
+// Sadece butonları göstermek/gizlemek içindir; asıl kontrol backend'de.
+function can(user, permission) {
+  return user.RolAdi === "Admin" || user[permission];
+}
+
+// Tablo satırına bir hücre ekler; metin textContent ile yazılır (innerHTML yok)
+function addCell(row, text) {
+  const cell = document.createElement("td");
+  cell.textContent = text;
+  row.appendChild(cell);
+  return cell;
+}
+
+// Bir elemanın içine tıklanınca onClick çalıştıran buton ekler
+function addButton(parent, text, onClick, className) {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.textContent = text;
+  if (className) button.className = className;
+  button.addEventListener("click", onClick);
+  parent.appendChild(button);
+}
+
+// Listeyi <select> kutusuna seçenek olarak ekler. Ör: fillSelect(kutu, kategoriler, "KategoriID", "KategoriAdi")
+function fillSelect(select, items, valueField, textField) {
+  for (const item of items) {
+    const option = document.createElement("option");
+    option.value = item[valueField];
+    option.textContent = item[textField];
+    select.appendChild(option);
+  }
+}
+
+function formatDate(value) { // "2026-12-16T10:30:00" -> "16.12.2026"
+  return new Date(value).toLocaleDateString("tr-TR");
+}
+
+function formatMoney(value) { // 1234.5 -> "₺1.234,50"
+  return Number(value).toLocaleString("tr-TR", { style: "currency", currency: "TRY" });
+}
+
 function logout() { // Çıkış butonuna basılınca çalışır
   clearToken(); // Token'ı sil (backend'de çıkış adresi yok, JWT'yi silmek yeterli)
   window.location.href = "/"; // Giriş sayfasına dön
@@ -41,6 +83,12 @@ async function loadLayout() {
 
   const nav = document.createElement("nav"); // Bağlantıları tutacak <nav> elemanı
   addMenuLink(nav, "Ana Sayfa", "home.html"); // Herkesin gördüğü bağlantı
+  if (can(user, "OkumaYetkisi")) { // Okuma yetkisi olanlar katalog sayfalarını görür
+    addMenuLink(nav, "Ürünler", "products.html");
+    addMenuLink(nav, "Kategoriler", "categories.html");
+    addMenuLink(nav, "Markalar", "brands.html");
+    addMenuLink(nav, "Müşteriler", "customers.html");
+  }
   if (user.RolAdi === "Admin") { // Yönetim bağlantıları yalnızca Admin'e görünür (asıl kontrol backend'de)
     addMenuLink(nav, "Kullanıcılar", "users.html"); // Kullanıcı yönetimi sayfası
     addMenuLink(nav, "Yetkiler", "roles.html"); // Rol yetkileri sayfası

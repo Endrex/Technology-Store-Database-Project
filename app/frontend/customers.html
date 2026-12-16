@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Müşteriler - Teknoloji Mağazası</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header id="site-header"></header>
+
+  <main class="card">
+    <h1>Müşteriler</h1>
+    <p id="message" hidden></p>
+
+    <section id="content" hidden>
+      <!-- Aynı form hem ekleme hem düzenleme için kullanılır -->
+      <section id="form-section" hidden>
+        <h2 id="form-title">Yeni Müşteri</h2>
+        <form id="customer-form" class="create-form">
+          <label>Ad <input name="Ad" maxlength="50" required></label>
+          <label>Soyad <input name="Soyad" maxlength="50" required></label>
+          <label>E-posta (isteğe bağlı) <input name="Email" type="email" maxlength="100"></label>
+          <label>İl <input name="Il" maxlength="50" required></label>
+          <label>İlçe <input name="Ilce" maxlength="50" required></label>
+
+          <!-- Telefonlar: her numara ayrı kutu. Kaydederken ekrandaki TÜM numaralar gönderilir. -->
+          <fieldset class="phone-section">
+            <legend>Telefonlar (0 ile başlayan 11 rakam)</legend>
+            <div id="phone-list"></div>
+            <button type="button" class="secondary" id="add-phone">+ Telefon Ekle</button>
+          </fieldset>
+
+          <div class="buttons">
+            <button type="submit" id="submit-button">Ekle</button>
+            <button type="button" class="secondary" id="cancel-edit" hidden>İptal</button>
+          </div>
+        </form>
+      </section>
+
+      <h2>Müşteri Listesi</h2>
+      <!-- Arama: boş bırakılan alan filtrelenmez -->
+      <form id="filter-form" class="create-form">
+        <label>Ad <input id="filter-first" placeholder="Ör: Ay"></label>
+        <label>Soyad <input id="filter-last"></label>
+        <div class="buttons">
+          <button type="submit">Ara</button>
+          <button type="button" class="secondary" id="clear-filter">Temizle</button>
+        </div>
+      </form>
+
+      <table>
+        <thead>
+          <tr>
+            <th>Ad Soyad</th><th>Telefonlar</th><th>E-posta</th><th>İl / İlçe</th>
+            <th>Kayıt tarihi</th><th>İşlem</th>
+          </tr>
+        </thead>
+        <tbody id="customer-rows"></tbody>
+      </table>
+    </section>
+  </main>
+
+  <script src="js/api.js"></script>
+  <script src="js/layout.js"></script>
+  <script src="js/customers.js"></script>
+</body>
+</html>
