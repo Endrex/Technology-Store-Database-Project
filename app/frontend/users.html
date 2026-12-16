@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kullanıcılar - Teknoloji Mağazası</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header id="site-header"></header>
+
+  <main class="card">
+    <h1>Kullanıcılar</h1>
+    <p id="message" hidden></p>
+
+    <!-- Veriler yüklenene kadar gizli; yetkisiz kullanıcı formu hiç görmez -->
+    <section id="content" hidden>
+      <h2>Yeni Kullanıcı</h2>
+      <form id="create-form" class="create-form">
+        <label>Kullanıcı adı <input name="KullaniciAdi" maxlength="50" autocomplete="off"></label>
+        <label>Ad Soyad <input name="AdSoyad" maxlength="100"></label>
+        <label>Rol
+          <select name="RolID">
+            <option value="">Rol seçin</option>
+          </select>
+        </label>
+        <label>Şifre <input name="password" type="password" autocomplete="new-password"></label>
+        <button type="submit">Ekle</button>
+      </form>
+
+      <h2>Kullanıcı Listesi</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Kullanıcı adı</th>
+            <th>Ad Soyad</th>
+            <th>Rol</th>
+            <th>Durum</th>
+            <th>Oluşturma tarihi</th>
+            <th>İşlem</th>
+          </tr>
+        </thead>
+        <tbody id="user-rows"></tbody>
+      </table>
+    </section>
+  </main>
+
+  <!-- Düzenleme penceresi: "Düzenle" butonuna basınca açılır -->
+  <dialog id="edit-dialog">
+    <h2 id="edit-title"></h2>
+    <p id="dialog-message" hidden></p>
+
+    <form id="edit-form">
+      <label>Ad Soyad <input name="AdSoyad" maxlength="100"></label>
+      <label>Rol <select name="RolID"></select></label>
+      <label class="checkbox"><input type="checkbox" name="Aktif"> Aktif</label>
+      <div class="buttons">
+        <button type="submit">Kaydet</button>
+        <button type="button" class="secondary" id="cancel-edit">İptal</button>
+      </div>
+    </form>
+
+    <h3>Şifre Sıfırla</h3>
+    <form id="password-form">
+      <label>Yeni şifre <input name="password" type="password" autocomplete="new-password"></label>
+      <button type="submit">Şifreyi Sıfırla</button>
+    </form>
+  </dialog>
+
+  <script src="js/api.js"></script>
+  <script src="js/layout.js"></script>
+  <script src="js/users.js"></script>
+</body>
+</html>

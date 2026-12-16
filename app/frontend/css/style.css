@@ -73,6 +73,27 @@ form button { width: 100%; margin-top: 16px; } /* Form içindeki butonlar tam ge
   border-radius: 4px; /* Yuvarlak köşe */
 }
 
+.success { color: #15803d; background: #dcfce7; padding: 8px; border-radius: 4px; } /* Yeşil başarı kutusu */
+
+/* ---------- Yönetim sayfaları: tablo, form, pencere ---------- */
+input[type="checkbox"] { width: auto; } /* Onay kutuları tam genişlik olmasın */
+label.checkbox { display: flex; align-items: center; gap: 8px; } /* Onay kutusu ve yazısı yan yana */
+button:disabled { opacity: 0.5; cursor: not-allowed; } /* Kilitli butonlar soluk */
+button.secondary { background: #e5e7eb; color: #1f2937; } /* İptal gibi ikincil butonlar gri */
+
+.create-form { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; } /* Ekleme formu: 4 alan yan yana */
+.create-form button { grid-column: 1 / -1; } /* Ekle butonu tüm satırı kaplasın */
+.buttons { display: flex; gap: 8px; } /* Kaydet ve İptal yan yana */
+
+table { width: 100%; border-collapse: collapse; margin-top: 12px; } /* Tablo tam genişlik, tek çizgi kenarlık */
+th, td { padding: 8px; border-bottom: 1px solid #e5e7eb; text-align: left; } /* Hücre boşluğu ve alt çizgi */
+th { background: #f9fafb; } /* Başlık satırı açık gri */
+td button { padding: 4px 10px; font-size: 0.9rem; } /* Tablodaki butonlar küçük */
+tr.inactive td { color: #9ca3af; } /* Pasif kullanıcılar soluk */
+
+dialog { border: none; border-radius: 8px; width: 100%; max-width: 420px; padding: 24px; } /* Düzenleme penceresi */
+dialog::backdrop { background: rgba(0, 0, 0, 0.4); } /* Pencere açıkken arka plan kararır */
+
 /* ---------- Ana sayfadaki yetki listesi (home.js doldurur) ---------- */
 #permissions .yes { color: #15803d; } /* Yetkisi olan satırlar yeşil */
 #permissions .no { color: #9ca3af; } /* Yetkisi olmayan satırlar soluk gri */
