@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>İçe / Dışa Aktar - Teknoloji Mağazası</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header id="site-header"></header>
+
+  <main class="card">
+    <h1>İçe / Dışa Aktar</h1>
+    <p id="message" hidden></p>
+
+    <section id="content" hidden>
+      <h2>Dışa Aktar</h2>
+      <p class="muted">Bütün müşterileri veya ürünleri dosya olarak indirir.</p>
+      <div class="buttons">
+        <button type="button" id="customers-csv">Müşteriler (CSV)</button>
+        <button type="button" id="customers-xlsx">Müşteriler (Excel)</button>
+        <button type="button" id="products-csv">Ürünler (CSV)</button>
+        <button type="button" id="products-xlsx">Ürünler (Excel)</button>
+      </div>
+
+      <!-- İçe aktarma: sadece EklemeYetkisi olanlara görünür -->
+      <section id="import-section" hidden>
+        <h2>İçe Aktar</h2>
+        <p class="muted">Dosya CSV (UTF-8) olmalı ve sütunlar ; ile ayrılmalı. Tek satır bile hatalıysa hiçbir kayıt eklenmez.</p>
+        <form id="import-form" class="create-form">
+          <label>Tür
+            <select id="import-type">
+              <option value="customers">Müşteriler</option>
+              <option value="products">Ürünler</option>
+            </select>
+          </label>
+          <label>Dosya <input id="import-file" type="file" accept=".csv" required></label>
+          <button type="submit" id="import-button">Yükle</button>
+        </form>
+        <p class="muted">Başlık satırı: <span id="import-headers"></span></p>
+
+        <!-- Hata listesi: dosyada hatalı satır varsa görünür -->
+        <section id="error-section" class="panel" hidden>
+          <h2>Hatalı Satırlar</h2>
+          <table>
+            <thead>
+              <tr><th>Satır</th><th>Hata</th></tr>
+            </thead>
+            <tbody id="error-rows"></tbody>
+          </table>
+        </section>
+      </section>
+    </section>
+  </main>
+
+  <script src="js/api.js"></script>
+  <script src="js/layout.js"></script>
+  <script src="js/import-export.js"></script>
+</body>
+</html>

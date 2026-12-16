@@ -25,7 +25,7 @@ function errorMessage(status, data) { // status: HTTP kodu, data: cevabın JSON 
 
 // Token'lı istek atar. Başarılıysa JSON'u döndürür, değilse Türkçe mesajlı Error fırlatır.
 // Örnek: await apiRequest("/api/users", { method: "POST", json: { ... } })
-async function apiRequest(path, options = {}) { // path: adres, options: method ve json
+async function apiRequest(path, options = {}) { // path: adres, options: method, json, formData, file
   const headers = {}; // İsteğin başlıklarını burada toplarız
   const token = getToken(); // Kayıtlı token'ı al
   if (token) headers["Authorization"] = "Bearer " + token; // Token varsa backend'e kimliğimizi bildir
@@ -35,6 +35,7 @@ async function apiRequest(path, options = {}) { // path: adres, options: method 
     headers["Content-Type"] = "application/json"; // Backend'e gövdenin JSON olduğunu söyle
     body = JSON.stringify(options.json); // JavaScript nesnesini JSON metnine çevir
   }
+  if (options.formData) body = options.formData; // Dosya yükleme: Content-Type'ı tarayıcı kendisi ekler
 
   let response; // Sunucunun cevabı
   try {
@@ -51,7 +52,19 @@ async function apiRequest(path, options = {}) { // path: adres, options: method 
 
   if (response.status === 204) return null; // 204: başarılı ama gövde yok (ör. şifre sıfırlama)
 
+  if (options.file && response.ok) return response.blob(); // Dosya istendi: JSON değil, dosyanın kendisi
+
   const data = await response.json().catch(() => null); // Gövdeyi JSON olarak oku; okunamazsa null
   if (!response.ok) throw new Error(errorMessage(response.status, data)); // 2xx değilse Türkçe mesajlı hata fırlat
   return data; // Başarılı: gelen veriyi sayfaya ver
+}
+
+// Dosyayı token'la alıp indirir. Düz bağlantı (<a href>) token göndermediği için 401 alırdı.
+async function downloadFile(path, filename) { // filename: bilgisayara kaydedilecek ad
+  const blob = await apiRequest(path, { file: true }); // Dosyanın içeriği
+  const link = document.createElement("a"); // Görünmeyen geçici bir bağlantı
+  link.href = URL.createObjectURL(blob); // İçeriği gösteren geçici adres
+  link.download = filename; // "Aç" değil "bu adla indir"
+  link.click(); // Kullanıcı tıklamış gibi indirmeyi başlat
+  URL.revokeObjectURL(link.href); // Geçici adresi bırak
 }
