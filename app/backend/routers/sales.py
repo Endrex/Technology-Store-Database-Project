@@ -6,7 +6,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from database import get_db
 from dependencies import require_permission
 from repositories import customer_repository, product_repository, sale_repository
-from schemas.sales import SaleIn, SaleListItem, SaleOut
+from schemas.sales import DiscountOut, SaleIn, SaleListItem, SaleOut
 from services.sale_service import discounted_price, merge_lines
 
 # Satis silinmez ve degistirilmez: muhasebe ve stok gecmisi bozulmasin
@@ -39,6 +39,17 @@ def search_sales(start_date: date | None = None, end_date: date | None = None,
     if start_date and end_date and end_date < start_date:
         raise HTTPException(status_code=422, detail="Bitiş tarihi başlangıç tarihinden önce olamaz.")
     return sale_repository.search_sales(connection, start_date, end_date, customer_name)
+
+
+# "/{sale_id}" yolundan ONCE gelmeli; yoksa "discounts" kelimesi satis numarasi sanilir
+@router.get("/discounts", response_model=list[DiscountOut],
+            dependencies=[Depends(require_permission("OkumaYetkisi"))])
+def list_discounts(connection=Depends(get_db)):
+    """Bugun indirimde olan urunlerin indirimli fiyatlari. Satis kaydindaki hesabin aynisi kullanilir."""
+    return [
+        DiscountOut(UrunID=row.UrunID, IndirimliFiyat=discounted_price(row.Fiyat, row.IndirimOrani))
+        for row in sale_repository.list_discounts(connection)
+    ]
 
 
 @router.get("/{sale_id}", response_model=SaleOut,

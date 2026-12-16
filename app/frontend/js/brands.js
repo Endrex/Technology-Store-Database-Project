@@ -5,7 +5,8 @@
 const message = document.getElementById("message");
 const content = document.getElementById("content");
 const tableBody = document.getElementById("brand-rows");
-const formSection = document.getElementById("form-section");
+const formDialog = document.getElementById("form-dialog");
+const newButton = document.getElementById("new-button");
 const form = document.getElementById("brand-form");
 const formTitle = document.getElementById("form-title");
 const submitButton = document.getElementById("submit-button");
@@ -19,8 +20,7 @@ function resetForm() {
   form.reset();
   formTitle.textContent = "Yeni Marka";
   submitButton.textContent = "Ekle";
-  cancelButton.hidden = true;
-  formSection.hidden = !can(user, "EklemeYetkisi");
+  formDialog.close();
 }
 
 function startEdit(brand) {
@@ -28,8 +28,7 @@ function startEdit(brand) {
   form.MarkaAdi.value = brand.MarkaAdi;
   formTitle.textContent = "Marka Düzenle: " + brand.MarkaAdi;
   submitButton.textContent = "Kaydet";
-  cancelButton.hidden = false;
-  formSection.hidden = false;
+  formDialog.showModal(); // Pencereyi aç, arka planı kilitle
   form.MarkaAdi.focus();
 }
 
@@ -84,11 +83,16 @@ form.addEventListener("submit", async (event) => {
 });
 
 cancelButton.addEventListener("click", resetForm);
+newButton.addEventListener("click", () => {
+  resetForm(); // Yarım kalmış bir düzenlemeden bilgi kalmasın
+  formDialog.showModal();
+});
 
 async function initBrands() {
   user = await loadLayout();
   resetForm();
   await loadBrands();
+  newButton.hidden = !can(user, "EklemeYetkisi");
   content.hidden = false;
 }
 

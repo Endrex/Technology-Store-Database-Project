@@ -4,19 +4,23 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Ürünler - Teknoloji Mağazası</title>
-  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/main.css">
 </head>
 <body>
   <header id="site-header"></header>
 
   <main class="card">
-    <h1>Ürünler</h1>
+    <div class="page-head">
+      <h1>Ürünler</h1>
+      <button type="button" id="new-button" hidden>+ Yeni Ürün</button>
+    </div>
     <p id="message" hidden></p>
 
     <section id="content" hidden>
-      <!-- Aynı form hem ekleme hem düzenleme için kullanılır -->
-      <section id="form-section" hidden>
+      <!-- Pencere: "+ Yeni" veya "Düzenle" butonuyla açılır; aynı form ikisi için de kullanılır -->
+      <dialog id="form-dialog">
         <h2 id="form-title">Yeni Ürün</h2>
+        <p class="dialog-message" hidden></p>
         <form id="product-form" class="create-form">
           <label>Ürün adı <input name="UrunAdi" maxlength="100" required></label>
           <label>Kategori
@@ -30,12 +34,11 @@
           <label>Garanti (ay) <input name="GarantiSuresi" type="number" min="0" max="32767" step="1" value="24" required></label>
           <div class="buttons">
             <button type="submit" id="submit-button">Ekle</button>
-            <button type="button" class="secondary" id="cancel-edit" hidden>İptal</button>
+            <button type="button" class="secondary" id="cancel-edit">İptal</button>
           </div>
         </form>
-      </section>
+      </dialog>
 
-      <h2>Ürün Listesi</h2>
       <!-- Arama: boş bırakılan alan filtrelenmez -->
       <form id="filter-form" class="create-form">
         <label>Ürün adı <input id="filter-name" placeholder="Ör: Galaxy"></label>
@@ -63,8 +66,8 @@
     </section>
   </main>
 
-  <script src="js/api.js"></script>
-  <script src="js/layout.js"></script>
-  <script src="js/products.js"></script>
+  <script src="js/api.js?v=3"></script>
+  <script src="js/layout.js?v=3"></script>
+  <script src="js/products.js?v=3"></script>
 </body>
 </html>

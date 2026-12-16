@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>İçe / Dışa Aktar - Teknoloji Mağazası</title>
-  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/main.css">
 </head>
 <body>
   <header id="site-header"></header>
@@ -24,7 +24,7 @@
       </div>
 
       <!-- İçe aktarma: sadece EklemeYetkisi olanlara görünür -->
-      <section id="import-section" hidden>
+      <section id="import-section" class="box" hidden>
         <h2>İçe Aktar</h2>
         <p class="muted">Dosya CSV (UTF-8) olmalı ve sütunlar ; ile ayrılmalı. Tek satır bile hatalıysa hiçbir kayıt eklenmez.</p>
         <form id="import-form" class="create-form">
@@ -53,8 +53,8 @@
     </section>
   </main>
 
-  <script src="js/api.js"></script>
-  <script src="js/layout.js"></script>
-  <script src="js/import-export.js"></script>
+  <script src="js/api.js?v=3"></script>
+  <script src="js/layout.js?v=3"></script>
+  <script src="js/import-export.js?v=3"></script>
 </body>
 </html>

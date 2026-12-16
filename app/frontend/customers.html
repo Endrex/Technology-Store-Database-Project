@@ -4,19 +4,23 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Müşteriler - Teknoloji Mağazası</title>
-  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/main.css">
 </head>
 <body>
   <header id="site-header"></header>
 
   <main class="card">
-    <h1>Müşteriler</h1>
+    <div class="page-head">
+      <h1>Müşteriler</h1>
+      <button type="button" id="new-button" hidden>+ Yeni Müşteri</button>
+    </div>
     <p id="message" hidden></p>
 
     <section id="content" hidden>
-      <!-- Aynı form hem ekleme hem düzenleme için kullanılır -->
-      <section id="form-section" hidden>
+      <!-- Pencere: "+ Yeni" veya "Düzenle" butonuyla açılır; aynı form ikisi için de kullanılır -->
+      <dialog id="form-dialog">
         <h2 id="form-title">Yeni Müşteri</h2>
+        <p class="dialog-message" hidden></p>
         <form id="customer-form" class="create-form">
           <label>Ad <input name="Ad" maxlength="50" required></label>
           <label>Soyad <input name="Soyad" maxlength="50" required></label>
@@ -33,12 +37,11 @@
 
           <div class="buttons">
             <button type="submit" id="submit-button">Ekle</button>
-            <button type="button" class="secondary" id="cancel-edit" hidden>İptal</button>
+            <button type="button" class="secondary" id="cancel-edit">İptal</button>
           </div>
         </form>
-      </section>
+      </dialog>
 
-      <h2>Müşteri Listesi</h2>
       <!-- Arama: boş bırakılan alan filtrelenmez -->
       <form id="filter-form" class="create-form">
         <label>Ad <input id="filter-first" placeholder="Ör: Ay"></label>
@@ -61,8 +64,8 @@
     </section>
   </main>
 
-  <script src="js/api.js"></script>
-  <script src="js/layout.js"></script>
-  <script src="js/customers.js"></script>
+  <script src="js/api.js?v=3"></script>
+  <script src="js/layout.js?v=3"></script>
+  <script src="js/customers.js?v=3"></script>
 </body>
 </html>

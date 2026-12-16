@@ -1,6 +1,7 @@
 // sales.js: Yeni satış (sepet), satış listesi (filtreli) ve satış detayı.
 // Uçlar: GET  /api/sales?start_date=&end_date=&customer_name=  (usp_SatisRaporu procedure'u)
 //        GET  /api/sales/{id}  (satış + ürün satırları)
+//        GET  /api/sales/discounts  (bugün indirimde olan ürünlerin indirimli fiyatları)
 //        POST /api/sales       gövde: { MusteriID, OdemeTipi, Satirlar: [{ UrunID, Adet }] }
 // Satış silinmez ve değiştirilmez (backend'de böyle uç yok).
 // Fiyat GÖNDERİLMEZ: birim fiyatı ve kampanya indirimini backend belirler.
@@ -24,18 +25,32 @@ const filterEnd = document.getElementById("filter-end");
 const filterCustomer = document.getElementById("filter-customer");
 const saleRows = document.getElementById("sale-rows");
 
-const detailPanel = document.getElementById("sale-detail");
+const detailDialog = document.getElementById("sale-detail");
 
 let products = []; // Ürün listesi (fiyat ve stok bilgisiyle)
-let cart = [];     // Sepet: [{ UrunID, UrunAdi, Fiyat, StokAdedi, Adet }]
+let cart = [];     // Sepet: [{ UrunID, UrunAdi, Fiyat, SatisFiyati, Adet }]
 
 // ---------- Sepet ----------
+
+// Ürünleri ve indirimleri getirir. SatisFiyati: kampanya varsa indirimli fiyat, yoksa normal fiyat
+async function loadProducts() {
+  const [productList, discounts] = await Promise.all([
+    apiRequest("/api/products"),
+    apiRequest("/api/sales/discounts"),
+  ]);
+  products = productList;
+  for (const product of products) {
+    const discount = discounts.find((d) => d.UrunID === product.UrunID);
+    product.SatisFiyati = discount ? discount.IndirimliFiyat : product.Fiyat;
+  }
+  fillProductSelect();
+}
 
 // Ürün seçim kutusunu doldurur; stokta olmayan ürün seçilemez
 function fillProductSelect() {
   productSelect.replaceChildren(new Option("Ürün seçin", ""));
   for (const product of products) {
-    const text = product.UrunAdi + " - " + formatMoney(product.Fiyat) + " (stok: " + product.StokAdedi + ")";
+    const text = product.UrunAdi + " - " + formatMoney(product.SatisFiyati) +" (stok: " + product.StokAdedi + ")";
     const option = new Option(text, product.UrunID);
     option.disabled = product.StokAdedi === 0;
     productSelect.appendChild(option);
@@ -44,16 +59,19 @@ function fillProductSelect() {
 
 function renderCart() {
   cartRows.replaceChildren();
-  if (cart.length === 0) addEmptyRow(cartRows, "Sepet boş.", 5);
+  if (cart.length === 0) addEmptyRow(cartRows, "Sepet boş.", 6);
 
-  let total = 0;
+  let normalTotal = 0; // İndirimsiz tutar
+  let total = 0;       // İndirimli tutar
   for (const item of cart) {
-    const lineTotal = item.Fiyat * item.Adet;
+    const lineTotal = item.SatisFiyati * item.Adet;
+    normalTotal += item.Fiyat * item.Adet;
     total += lineTotal;
 
     const row = document.createElement("tr");
     addCell(row, item.UrunAdi);
     addCell(row, formatMoney(item.Fiyat));
+    addCell(row, item.SatisFiyati < item.Fiyat ? formatMoney(item.SatisFiyati) : "-"); // İndirim yoksa "-"
     addCell(row, item.Adet);
     addCell(row, formatMoney(lineTotal));
     addButton(addCell(row, ""), "Kaldır", () => {
@@ -62,6 +80,8 @@ function renderCart() {
     }, "danger");
     cartRows.appendChild(row);
   }
+  document.getElementById("cart-normal").textContent = formatMoney(normalTotal);
+  document.getElementById("cart-discount").textContent = formatMoney(normalTotal - total);
   cartTotal.textContent = formatMoney(total);
 }
 
@@ -92,7 +112,7 @@ function addToCart() {
   if (existing) {
     existing.Adet = newQuantity;
   } else {
-    cart.push({ UrunID: product.UrunID, UrunAdi: product.UrunAdi, Fiyat: product.Fiyat, StokAdedi: product.StokAdedi, Adet: quantity });
+    cart.push({ UrunID: product.UrunID, UrunAdi: product.UrunAdi, Fiyat: product.Fiyat, SatisFiyati: product.SatisFiyati, Adet: quantity });
   }
   message.hidden = true;
   productSelect.value = "";
@@ -120,15 +140,13 @@ async function completeSale() {
   completeButton.disabled = true; // Çift tıklamayla aynı satış iki kez kaydedilmesin
   try {
     const sale = await apiRequest("/api/sales", { method: "POST", json: data });
-    showMessage(message, "Satış #" + sale.SatisID + " kaydedildi. Toplam: " + formatMoney(sale.ToplamTutar), false);
+    showMessage(message, "Satış kaydedildi. Toplam: " + formatMoney(sale.ToplamTutar), false);
 
     cart = [];
     renderCart();
     customerSelect.value = "";
-    showDetail(sale); // Backend'in hesapladığı kesin fiyatlarla
 
-    products = await apiRequest("/api/products"); // Stoklar değişti, listeyi yenile
-    fillProductSelect();
+    await loadProducts(); // Stoklar değişti, listeyi yenile
     await loadSales();
   } catch (error) {
     showMessage(message, error.message, true); // ör. 409 "Yetersiz stok."
@@ -175,10 +193,13 @@ async function openDetail(saleId) {
 }
 
 function showDetail(sale) {
-  document.getElementById("detail-title").textContent = "Satış #" + sale.SatisID;
-  document.getElementById("detail-info").textContent =
-    formatDateTime(sale.SatisTarihi) + " | Müşteri: " + sale.Musteri + " | Satıcı: " + sale.Satici +
-    " | Ödeme: " + (PAYMENT_TYPES[sale.OdemeTipi] || sale.OdemeTipi);
+  document.getElementById("detail-info").textContent = [ // Her bilgi ayrı satırda (CSS: pre-line)
+    "Satış no: " + sale.SatisID,
+    "Tarih: " + formatDateTime(sale.SatisTarihi),
+    "Müşteri: " + sale.Musteri,
+    "Satıcı: " + sale.Satici,
+    "Ödeme: " + (PAYMENT_TYPES[sale.OdemeTipi] || sale.OdemeTipi),
+  ].join("\n");
 
   const rows = document.getElementById("detail-rows");
   rows.replaceChildren();
@@ -191,15 +212,13 @@ function showDetail(sale) {
     rows.appendChild(row);
   }
   document.getElementById("detail-total").textContent = formatMoney(sale.ToplamTutar);
-  detailPanel.hidden = false;
-  detailPanel.scrollIntoView({ behavior: "smooth" });
+  detailDialog.showModal(); // Pencereyi aç, arka planı kilitle
 }
 
 // ---------- Butonlar ve sayfa açılışı ----------
 
 document.getElementById("add-to-cart").addEventListener("click", addToCart);
 completeButton.addEventListener("click", completeSale);
-document.getElementById("close-detail").addEventListener("click", () => { detailPanel.hidden = true; });
 
 filterForm.addEventListener("submit", (event) => {
   event.preventDefault();
@@ -219,15 +238,11 @@ async function initSales() {
   const user = await loadLayout();
 
   if (can(user, "EklemeYetkisi")) {
-    const [customers, productList] = await Promise.all([
-      apiRequest("/api/customers"),
-      apiRequest("/api/products"),
-    ]);
+    const customers = await apiRequest("/api/customers");
     for (const customer of customers) {
       customerSelect.appendChild(new Option(customer.Ad + " " + customer.Soyad + " (" + customer.Il + ")", customer.MusteriID));
     }
-    products = productList;
-    fillProductSelect();
+    await loadProducts();
     renderCart();
     saleSection.hidden = false;
   }

@@ -1,7 +1,7 @@
-// layout.js: Giriş yapılmış sayfaların ortak üst menüsü (menü, kullanıcı adı, çıkış).
+// layout.js: Giriş yapılmış sayfaların ortak üst menüsü (bağlantılar, kullanıcı adı, çıkış).
 // Her sayfa açılışında /api/auth/me çağrılır; gelen kullanıcı ve yetkiler sayfaya döndürülür.
 
-// Dört yetki alanı ve ekrandaki Türkçe adları (ana sayfa ve yetkiler sayfası kullanır)
+// Dört yetki alanı ve ekrandaki Türkçe adları (yetkiler sayfası kullanır)
 const PERMISSIONS = [
   ["OkumaYetkisi", "Okuma"],
   ["EklemeYetkisi", "Ekleme"],
@@ -9,11 +9,26 @@ const PERMISSIONS = [
   ["SilmeYetkisi", "Silme"],
 ];
 
-// Sayfadaki mesaj kutusuna başarı (yeşil) veya hata (kırmızı) mesajı yazar
+// Sayfadaki mesaj kutusuna başarı (yeşil) veya hata (kırmızı) mesajı yazar.
+// Açık bir pencere varsa hata onun içinde gösterilir; arkadaki sayfada kalsa görünmezdi.
 function showMessage(element, text, isError) {
+  const dialog = document.querySelector("dialog[open]");
+  if (isError && dialog) element = dialog.querySelector(".dialog-message");
   element.textContent = text;
-  element.className = isError ? "error" : "success";
+  element.classList.remove("error", "success");
+  element.classList.add(isError ? "error" : "success");
   element.hidden = false;
+}
+
+// Sayfadaki her pencerenin sağ üstüne × butonu ekler
+function addCloseButtons() {
+  for (const dialog of document.querySelectorAll("dialog")) {
+    addButton(dialog, "×", () => dialog.close(), "close-button");
+    dialog.lastElementChild.setAttribute("aria-label", "Kapat"); // Ekran okuyucu için
+    dialog.addEventListener("close", () => { // Eski hata mesajı sonraki açılışta görünmesin
+      dialog.querySelector(".dialog-message").hidden = true;
+    });
+  }
 }
 
 // Kullanıcının bir yetkisi var mı? Admin her şeyi yapabilir (backend de böyle kontrol eder).
@@ -77,51 +92,59 @@ function logout() { // Çıkış butonuna basılınca çalışır
 }
 
 function addMenuLink(nav, text, href) { // Menüye bir bağlantı ekler
-  const link = document.createElement("a"); // Yeni bir <a> (bağlantı) elemanı oluştur
-  link.textContent = text; // Görünen yazı (textContent: güvenli, HTML olarak çalışmaz)
-  link.href = href; // Tıklanınca gidilecek sayfa
-  if (window.location.pathname.endsWith(href)) link.className = "active"; // Açık olan sayfanın bağlantısını vurgula
-  nav.appendChild(link); // Bağlantıyı menüye ekle
+  const link = document.createElement("a");
+  link.textContent = text; // textContent: güvenli, HTML olarak çalışmaz
+  link.href = href;
+  if (window.location.pathname.endsWith(href)) link.className = "active"; // Açık olan sayfayı vurgula
+  nav.appendChild(link);
 }
 
 // Sayfanın başında çağrılır: const user = await loadLayout();
 async function loadLayout() {
-  const user = await apiRequest("/api/auth/me"); // Giriş yapan kullanıcıyı ve yetkilerini al; token yoksa 401 -> giriş sayfası
+  const user = await apiRequest("/api/auth/me"); // Giriş yapan kullanıcı ve yetkileri; token yoksa 401 -> giriş sayfası
 
-  const header = document.getElementById("site-header"); // HTML'deki boş <header> elemanı
+  const header = document.getElementById("site-header"); // HTML'deki boş <header>; içini burada dolduruyoruz
 
-  const title = document.createElement("strong"); // Sol baştaki kalın başlık
-  title.textContent = "Teknoloji Mağazası"; // Başlık yazısı
-  header.appendChild(title); // Başlığı menü çubuğuna ekle
+  // Üst satır: solda mağaza adı, sağda kullanıcı ve çıkış
+  const topRow = document.createElement("div");
+  topRow.className = "top-row";
 
-  const nav = document.createElement("nav"); // Bağlantıları tutacak <nav> elemanı
-  addMenuLink(nav, "Ana Sayfa", "home.html"); // Herkesin gördüğü bağlantı
-  if (can(user, "OkumaYetkisi")) { // Okuma yetkisi olanlar katalog sayfalarını görür
+  const brand = document.createElement("a"); // Mağaza adı; tıklanınca ana sayfa
+  brand.className = "brand";
+  brand.textContent = "Teknoloji Mağazası";
+  brand.href = "home.html";
+
+  const userBox = document.createElement("div");
+  userBox.className = "user-box";
+  const name = document.createElement("span");
+  name.textContent = user.AdSoyad + " (" + user.RolAdi + ")";
+  userBox.appendChild(name);
+  addButton(userBox, "Çıkış", logout);
+
+  topRow.append(brand, userBox);
+  header.appendChild(topRow);
+
+  // Alt satır: sayfa bağlantıları
+  const nav = document.createElement("nav");
+  addMenuLink(nav, "Ana Sayfa", "home.html");
+  if (can(user, "OkumaYetkisi")) { // Okuma yetkisi olanların gördüğü sayfalar
     addMenuLink(nav, "Satışlar", "sales.html");
+    addMenuLink(nav, "Müşteriler", "customers.html");
     addMenuLink(nav, "Ürünler", "products.html");
     addMenuLink(nav, "Kategoriler", "categories.html");
     addMenuLink(nav, "Markalar", "brands.html");
-    addMenuLink(nav, "Müşteriler", "customers.html");
     addMenuLink(nav, "Kampanyalar", "campaigns.html");
-    addMenuLink(nav, "Silinen Kayıtlar", "deleted.html");
     addMenuLink(nav, "Raporlar", "reports.html");
     addMenuLink(nav, "İçe / Dışa Aktar", "import-export.html");
+    addMenuLink(nav, "Silinen Kayıtlar", "deleted.html");
   }
-  if (user.RolAdi === "Admin") { // Yönetim bağlantıları yalnızca Admin'e görünür (asıl kontrol backend'de)
-    addMenuLink(nav, "Kullanıcılar", "users.html"); // Kullanıcı yönetimi sayfası
-    addMenuLink(nav, "Yetkiler", "roles.html"); // Rol yetkileri sayfası
-    addMenuLink(nav, "Yedekleme", "backups.html"); // Yedek alma ve yedekten dönme
+  if (user.RolAdi === "Admin") { // Yalnızca Admin'e görünür (asıl kontrol backend'de)
+    addMenuLink(nav, "Kullanıcılar", "users.html");
+    addMenuLink(nav, "Yetkiler", "roles.html");
+    addMenuLink(nav, "Yedekleme", "backups.html");
   }
-  header.appendChild(nav); // Menüyü çubuğa ekle
+  header.appendChild(nav);
 
-  const userInfo = document.createElement("span"); // Sağ taraftaki kullanıcı bilgisi
-  userInfo.textContent = user.AdSoyad + " (" + user.RolAdi + ")"; // Ör: "Ali Yılmaz (Admin)"
-  header.appendChild(userInfo); // Çubuğa ekle
-
-  const logoutButton = document.createElement("button"); // Çıkış butonu
-  logoutButton.textContent = "Çıkış"; // Buton yazısı
-  logoutButton.addEventListener("click", logout); // Tıklanınca logout fonksiyonunu çalıştır
-  header.appendChild(logoutButton); // Çubuğa ekle
-
+  addCloseButtons();
   return user; // Sayfa, kullanıcının yetkilerine göre buton göstermek için bunu kullanır
 }

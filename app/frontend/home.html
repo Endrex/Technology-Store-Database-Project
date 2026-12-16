@@ -4,20 +4,32 @@
   <meta charset="UTF-8"> <!-- Türkçe karakterlerin doğru görünmesi için -->
   <meta name="viewport" content="width=device-width, initial-scale=1"> <!-- Telefonda da düzgün ölçeklensin -->
   <title>Ana Sayfa - Teknoloji Mağazası</title> <!-- Tarayıcı sekmesinde görünen başlık -->
-  <link rel="stylesheet" href="css/style.css"> <!-- Ortak görünüm dosyası -->
+  <link rel="stylesheet" href="css/main.css"> <!-- Ortak görünüm dosyası -->
 </head>
 <body>
   <header id="site-header"></header> <!-- Üst menü; içini layout.js doldurur -->
 
   <main class="card"> <!-- Beyaz içerik kutusu -->
     <h1 id="welcome">Yükleniyor...</h1> <!-- home.js "Hoş geldiniz, ..." yazana kadar bu görünür -->
-    <p>Rolünüz: <strong id="role"></strong></p> <!-- home.js rol adını buraya yazar -->
-    <h2>Yetkileriniz</h2> <!-- Yetki listesi başlığı -->
-    <ul id="permissions"></ul> <!-- home.js dört yetkiyi buraya satır satır ekler -->
+    <p id="message" hidden></p>
+
+    <!-- Okuma yetkisi olanlara görünür (home.js açar) -->
+    <section id="summary" hidden>
+      <h2>Ne yapmak istiyorsunuz?</h2>
+      <table>
+        <tbody>
+          <tr><td><a href="sales.html">Satışlar</a></td><td>Yeni satış girin, eski satışlara bakın</td></tr>
+          <tr><td><a href="customers.html">Müşteriler</a></td><td>Müşteri ekleyin, arayın, bilgilerini düzenleyin</td></tr>
+          <tr><td><a href="products.html">Ürünler</a></td><td>Ürün ekleyin, fiyat ve stok güncelleyin</td></tr>
+          <tr><td><a href="campaigns.html">Kampanyalar</a></td><td>İndirim tanımlayın, kampanyaya ürün ekleyin</td></tr>
+          <tr><td><a href="reports.html">Raporlar</a></td><td>Stoğu azalan ürünlere ve satış raporuna bakın, PDF veya Excel indirin</td></tr>
+        </tbody>
+      </table>
+    </section>
   </main>
 
-  <script src="js/api.js"></script> <!-- 1. Ortak istek ve token fonksiyonları -->
-  <script src="js/layout.js"></script> <!-- 2. Üst menü (api.js'i kullanır) -->
-  <script src="js/home.js"></script> <!-- 3. Sayfanın kendi davranışı (ikisini de kullanır) -->
+  <script src="js/api.js?v=3"></script> <!-- 1. Ortak istek ve token fonksiyonları -->
+  <script src="js/layout.js?v=3"></script> <!-- 2. Üst menü (api.js'i kullanır) -->
+  <script src="js/home.js?v=3"></script> <!-- 3. Sayfanın kendi davranışı (ikisini de kullanır) -->
 </body>
 </html>
