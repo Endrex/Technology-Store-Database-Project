@@ -228,16 +228,39 @@ Sonuç boşsa Microsoft'un sitesinden **ODBC Driver 18 for SQL Server**'ı indir
 <details>
 <summary><b>JWT_SECRET: anahtar üretmek</b></summary>
 
-Giriş token'larını imzalayan gizli anahtardır. venv açıkken şu komutu çalıştırın:
+Giriş token'larını imzalayan gizli anahtardır. Ezberlenecek ya da elle uydurulacak bir şifre
+değildir; bilgisayara rastgele ürettirilir.
 
-```powershell
-python -c "import secrets; print(secrets.token_urlsafe(48))"
-```
+1. VS Code'da **Terminal → New Terminal** ile bir PowerShell penceresi açın (proje klasöründe
+   olmanız yeterli).
+2. Şu komutu yapıştırıp Enter'a basın:
 
-Çıkan uzun metni kopyalayıp `JWT_SECRET=` satırına yapıştırın. Bu değer olmadan uygulama
-açılmaz. Her ekip üyesi kendi anahtarını üretir; anahtar kimseyle paylaşılmaz ve Git'e
-gönderilmez. `.env.example`'daki örnek metni olduğu gibi bırakmayın: bu metni bilen biri sahte
-token üretebilir.
+   ```powershell
+   python -c "import secrets; print(secrets.token_urlsafe(48))"
+   ```
+
+3. Ekrana 64 karakterlik rastgele bir metin yazılır. Komut her çalıştırıldığında farklı bir metin
+   üretir. Örnek:
+
+   ```
+   kX9vQ2mT7rLp4ZcN8wYb1HsD6fJgA3uE0iRoVtKyMn5qWxBzCe-_PlS7dFhGjU2a
+   ```
+
+4. `.env` dosyasında `JWT_SECRET=` satırındaki örnek metni (`buraya-uzun-rastgele-bir-metin`)
+   **tamamen silin** ve yerine kendi ürettiğiniz metni yapıştırın. Satırın son hâli şöyle olur:
+
+   ```
+   JWT_SECRET=kX9vQ2mT7rLp4ZcN8wYb1HsD6fJgA3uE0iRoVtKyMn5qWxBzCe-_PlS7dFhGjU2a
+   ```
+
+   Tırnak ve boşluk eklemeyin.
+
+> ⚠️ Yukarıdaki örnek metni kopyalamayın; herkes kendi anahtarını üretir. Anahtar kimseyle
+> paylaşılmaz ve Git'e gönderilmez: bu metni bilen biri sahte giriş token'ı üretebilir.
+
+`JWT_SECRET` satırı boş kalırsa uygulama açılmaz ve `.env dosyasinda JWT_SECRET tanimli degil.`
+hatası verir. Anahtar sonradan değiştirilirse, o an açık olan oturumlar düşer; yeniden giriş
+yapmak yeterlidir.
 </details>
 
 <details>
