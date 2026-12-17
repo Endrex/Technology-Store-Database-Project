@@ -1,4 +1,5 @@
--- 01_trg_SatisDetay_Ekle.sql : AFTER INSERT (cekirdek trigger)
+-- 01_trg_SatisDetay_Ekle.sql : FOR INSERT (cekirdek trigger)
+-- FOR ile AFTER SQL Server'da aynidir; odev "For ve Instead Of" dedigi icin burada FOR yazildi.
 -- 1) Urun.StokAdedi eklenen adet kadar azalir; stok yetmiyorsa hic dusulmez
 -- 2) Satis.ToplamTutar eklenen satirlarin Adet * BirimFiyat toplami kadar artar
 -- Ayni satista ayni urun iki satir olamaz (PK), ama toplu eklemede farkli satislar ayni urunu
@@ -8,7 +9,7 @@
 -- Yetersiz stokta transaction geri alinir ve THROW 50001 firlatilir.
 CREATE OR ALTER TRIGGER dbo.trg_SatisDetay_Ekle
 ON dbo.SatisDetay
-AFTER INSERT
+FOR INSERT
 AS
 BEGIN
     SET NOCOUNT ON;
