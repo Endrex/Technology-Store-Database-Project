@@ -82,6 +82,63 @@ function addEmptyRow(tableBody, text, columnCount) {
   tableBody.appendChild(row);
 }
 
+// ---------- Sayfalama (bütün liste sayfaları kullanır) ----------
+
+const PAGE_SIZE = 10; // Bir sayfada gösterilen satır sayısı
+
+// Tablonun hemen altındaki "‹ Önceki  Sayfa 1 / 3  Sonraki ›" alanını bulur; yoksa oluşturur.
+// Hangi sayfada olunduğu bu alanın data-page özelliğinde tutulur.
+function getPagination(tableBody) {
+  const table = tableBody.closest("table");
+  const existing = table.nextElementSibling;
+  if (existing && existing.classList.contains("pagination")) return existing;
+
+  const bar = document.createElement("div");
+  bar.className = "pagination";
+  bar.dataset.page = "1";
+  bar.hidden = true;
+  addButton(bar, "‹ Önceki", null, "secondary");
+  bar.appendChild(document.createElement("span"));
+  addButton(bar, "Sonraki ›", null, "secondary");
+  table.after(bar);
+  return bar;
+}
+
+// Listeyi 10'arlı sayfalara bölüp tabloya yazar. createRow(kayıt) bir <tr> döndürür.
+// Ör: showPagedRows(tableBody, products, createProductRow, "Ürün bulunamadı.", 7)
+// Düzenleme/silmeden sonra liste yenilenince aynı sayfada kalınır (yeni aramada önce resetPage).
+function showPagedRows(tableBody, items, createRow, emptyText, columnCount) {
+  const bar = getPagination(tableBody);
+  const [prevButton, pageInfo, nextButton] = bar.children;
+  const pageCount = Math.max(1, Math.ceil(items.length / PAGE_SIZE));
+  // Son sayfadaki tek kayıt silinirse o sayfa kalmaz: bir önceki sayfaya düşülür
+  let page = Math.min(Number(bar.dataset.page), pageCount);
+
+  function draw() {
+    bar.dataset.page = page;
+    tableBody.replaceChildren();
+    if (items.length === 0) addEmptyRow(tableBody, emptyText, columnCount);
+    // Ör: 2. sayfa -> slice(10, 20) -> 11.-20. kayıtlar
+    for (const item of items.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE)) {
+      tableBody.appendChild(createRow(item));
+    }
+    bar.hidden = pageCount === 1; // Tek sayfa varsa düğmeler görünmez
+    pageInfo.textContent = "Sayfa " + page + " / " + pageCount;
+    prevButton.disabled = page === 1;
+    nextButton.disabled = page === pageCount;
+  }
+
+  // onclick (addEventListener değil): liste her yenilendiğinde eski dinleyicinin yerine geçer, birikmez
+  prevButton.onclick = () => { page--; draw(); };
+  nextButton.onclick = () => { page++; draw(); };
+  draw();
+}
+
+// Yeni arama, filtre temizleme veya yeni kayıt sonrası 1. sayfadan başlatır
+function resetPage(tableBody) {
+  getPagination(tableBody).dataset.page = "1";
+}
+
 function formatMoney(value) { // 1234.5 -> "₺1.234,50"
   return Number(value).toLocaleString("tr-TR", { style: "currency", currency: "TRY" });
 }

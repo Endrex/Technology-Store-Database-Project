@@ -152,25 +152,20 @@ async function loadCustomers() {
   if (filterLast.value.trim()) params.set("last_name", filterLast.value.trim());
 
   const customers = await apiRequest("/api/customers?" + params);
-  tableBody.replaceChildren();
+  showPagedRows(tableBody, customers, createCustomerRow, "Müşteri bulunamadı.", 6); // 10'arlı sayfalar (layout.js)
+}
 
-  if (customers.length === 0) {
-    addEmptyRow(tableBody, "Müşteri bulunamadı.", 6);
-    return;
-  }
-
-  for (const customer of customers) {
-    const row = document.createElement("tr");
-    addCell(row, customer.Ad + " " + customer.Soyad);
-    addCell(row, customer.Telefonlar || "-");
-    addCell(row, customer.Email || "-");
-    addCell(row, customer.Il + " / " + customer.Ilce);
-    addCell(row, formatDate(customer.KayitTarihi));
-    const actions = addCell(row, "");
-    if (can(user, "GuncellemeYetkisi")) addButton(actions, "Düzenle", () => startEdit(customer.MusteriID));
-    if (can(user, "SilmeYetkisi")) addButton(actions, "Sil", () => deleteCustomer(customer), "danger");
-    tableBody.appendChild(row);
-  }
+function createCustomerRow(customer) {
+  const row = document.createElement("tr");
+  addCell(row, customer.Ad + " " + customer.Soyad);
+  addCell(row, customer.Telefonlar || "-");
+  addCell(row, customer.Email || "-");
+  addCell(row, customer.Il + " / " + customer.Ilce);
+  addCell(row, formatDate(customer.KayitTarihi));
+  const actions = addCell(row, "");
+  if (can(user, "GuncellemeYetkisi")) addButton(actions, "Düzenle", () => startEdit(customer.MusteriID));
+  if (can(user, "SilmeYetkisi")) addButton(actions, "Sil", () => deleteCustomer(customer), "danger");
+  return row;
 }
 
 // ---------- Butonlar ve sayfa açılışı ----------
@@ -184,11 +179,13 @@ newButton.addEventListener("click", () => {
 
 filterForm.addEventListener("submit", (event) => {
   event.preventDefault();
+  resetPage(tableBody); // Yeni arama: 1. sayfadan başla
   loadCustomers().catch((error) => showMessage(message, error.message, true));
 });
 
 document.getElementById("clear-filter").addEventListener("click", () => {
   filterForm.reset();
+  resetPage(tableBody);
   loadCustomers().catch((error) => showMessage(message, error.message, true));
 });
 

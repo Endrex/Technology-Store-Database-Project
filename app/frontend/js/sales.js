@@ -147,6 +147,7 @@ async function completeSale() {
     customerSelect.value = "";
 
     await loadProducts(); // Stoklar değişti, listeyi yenile
+    resetPage(saleRows);  // Yeni satış en üstte: 1. sayfaya dön
     await loadSales();
   } catch (error) {
     showMessage(message, error.message, true); // ör. 409 "Yetersiz stok."
@@ -163,25 +164,22 @@ async function loadSales() {
   if (filterEnd.value) params.set("end_date", filterEnd.value);
   if (filterCustomer.value.trim()) params.set("customer_name", filterCustomer.value.trim());
 
+  // Bütün sonuçlar bir kez alınır; 10'arlı sayfalara bölme tarayıcıda yapılır (layout.js)
   const sales = await apiRequest("/api/sales?" + params);
-  saleRows.replaceChildren();
-  if (sales.length === 0) {
-    addEmptyRow(saleRows, "Satış bulunamadı.", 8);
-    return;
-  }
+  showPagedRows(saleRows, sales, createSaleRow, "Satış bulunamadı.", 8);
+}
 
-  for (const sale of sales) {
-    const row = document.createElement("tr");
-    addCell(row, sale.SatisID);
-    addCell(row, formatDateTime(sale.SatisTarihi));
-    addCell(row, sale.Musteri);
-    addCell(row, sale.Satici);
-    addCell(row, PAYMENT_TYPES[sale.OdemeTipi] || sale.OdemeTipi);
-    addCell(row, sale.UrunSayisi);
-    addCell(row, formatMoney(sale.ToplamTutar));
-    addButton(addCell(row, ""), "Detay", () => openDetail(sale.SatisID));
-    saleRows.appendChild(row);
-  }
+function createSaleRow(sale) {
+  const row = document.createElement("tr");
+  addCell(row, sale.SatisID);
+  addCell(row, formatDateTime(sale.SatisTarihi));
+  addCell(row, sale.Musteri);
+  addCell(row, sale.Satici);
+  addCell(row, PAYMENT_TYPES[sale.OdemeTipi] || sale.OdemeTipi);
+  addCell(row, sale.UrunSayisi);
+  addCell(row, formatMoney(sale.ToplamTutar));
+  addButton(addCell(row, ""), "Detay", () => openDetail(sale.SatisID));
+  return row;
 }
 
 async function openDetail(saleId) {
@@ -226,11 +224,13 @@ filterForm.addEventListener("submit", (event) => {
     showMessage(message, "Bitiş tarihi başlangıç tarihinden önce olamaz.", true);
     return;
   }
+  resetPage(saleRows); // Yeni arama: 1. sayfadan başla
   loadSales().catch((error) => showMessage(message, error.message, true));
 });
 
 document.getElementById("clear-filter").addEventListener("click", () => {
   filterForm.reset();
+  resetPage(saleRows);
   loadSales().catch((error) => showMessage(message, error.message, true));
 });
 

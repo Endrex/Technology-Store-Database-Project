@@ -13,16 +13,17 @@ function setBusy(busy) {
 
 async function loadBackups() {
   const backups = await apiRequest("/api/backups");
-  tableBody.replaceChildren();
-  if (backups.length === 0) addEmptyRow(tableBody, "Henüz yedek yok.", 4);
-  for (const backup of backups) {
-    const row = document.createElement("tr");
-    addCell(row, backup.DosyaAdi);
-    addCell(row, formatDateTime(backup.Tarih));
-    addCell(row, backup.BoyutMB + " MB");
-    addButton(addCell(row, ""), "Yedekten Dön", () => restoreBackup(backup), "danger");
-    tableBody.appendChild(row);
-  }
+  resetPage(tableBody); // Yeni yedek en üstte: hep 1. sayfadan başla
+  showPagedRows(tableBody, backups, createBackupRow, "Henüz yedek yok.", 4); // 10'arlı sayfalar (layout.js)
+}
+
+function createBackupRow(backup) {
+  const row = document.createElement("tr");
+  addCell(row, backup.DosyaAdi);
+  addCell(row, formatDateTime(backup.Tarih));
+  addCell(row, backup.BoyutMB + " MB");
+  addButton(addCell(row, ""), "Yedekten Dön", () => restoreBackup(backup), "danger");
+  return row;
 }
 
 async function createBackup() {

@@ -120,25 +120,21 @@ async function deleteCampaign(campaign) {
 
 async function loadCampaigns() {
   const campaigns = await apiRequest("/api/campaigns");
-  tableBody.replaceChildren();
-  if (campaigns.length === 0) {
-    addEmptyRow(tableBody, "Kampanya yok.", 6);
-    return;
-  }
+  showPagedRows(tableBody, campaigns, createCampaignRow, "Kampanya yok.", 6); // 10'arlı sayfalar (layout.js)
+}
 
-  for (const campaign of campaigns) {
-    const row = document.createElement("tr");
-    addCell(row, campaign.KampanyaAdi);
-    addCell(row, "%" + campaign.IndirimOrani);
-    addCell(row, formatDate(campaign.BaslangicTarihi));
-    addCell(row, formatDate(campaign.BitisTarihi));
-    addCell(row, campaignStatus(campaign));
-    const actions = addCell(row, "");
-    addButton(actions, "Ürünler", () => openPanel(campaign.KampanyaID)); // Okuma yetkisi yeterli
-    if (can(user, "GuncellemeYetkisi")) addButton(actions, "Düzenle", () => startEdit(campaign));
-    if (can(user, "SilmeYetkisi")) addButton(actions, "Sil", () => deleteCampaign(campaign), "danger");
-    tableBody.appendChild(row);
-  }
+function createCampaignRow(campaign) {
+  const row = document.createElement("tr");
+  addCell(row, campaign.KampanyaAdi);
+  addCell(row, "%" + campaign.IndirimOrani);
+  addCell(row, formatDate(campaign.BaslangicTarihi));
+  addCell(row, formatDate(campaign.BitisTarihi));
+  addCell(row, campaignStatus(campaign));
+  const actions = addCell(row, "");
+  addButton(actions, "Ürünler", () => openPanel(campaign.KampanyaID)); // Okuma yetkisi yeterli
+  if (can(user, "GuncellemeYetkisi")) addButton(actions, "Düzenle", () => startEdit(campaign));
+  if (can(user, "SilmeYetkisi")) addButton(actions, "Sil", () => deleteCampaign(campaign), "danger");
+  return row;
 }
 
 // ---------- Kampanyanın ürünleri penceresi ----------

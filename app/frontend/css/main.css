@@ -95,6 +95,7 @@ button.danger:hover { background: var(--kirmizi); color: white; }
 .buttons { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
 dialog .buttons { grid-column: 1 / -1; margin-top: 20px; }
 #report-form .buttons { grid-column: 1 / -1; } /* Üç buton tek satırda dursun */
+.pagination { display: flex; align-items: center; justify-content: center; gap: 12px; margin-top: 12px; } /* Önceki | Sayfa 1 / 3 | Sonraki */
 
 /* Arama kutuları: gri zeminli şerit */
 #filter-form, #report-form { margin-bottom: 16px; padding: 4px 16px 16px; background: var(--zemin); border-radius: 8px; }

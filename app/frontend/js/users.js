@@ -20,21 +20,20 @@ let editingUser = null; // Düzenleme penceresinde açık olan kullanıcı
 
 async function loadUsers() {
   const users = await apiRequest("/api/users");
-  tableBody.replaceChildren(); // Eski satırları temizle
+  showPagedRows(tableBody, users, createUserRow, "Kullanıcı yok.", 6); // 10'arlı sayfalar (layout.js)
+}
 
-  for (const user of users) {
-    const row = document.createElement("tr");
-    if (!user.Aktif) row.className = "inactive";
+function createUserRow(user) {
+  const row = document.createElement("tr");
+  if (!user.Aktif) row.className = "inactive";
 
-    addCell(row, user.KullaniciAdi);
-    addCell(row, user.AdSoyad);
-    addCell(row, user.RolAdi);
-    addCell(row, user.Aktif ? "Aktif" : "Pasif");
-    addCell(row, formatDate(user.OlusturmaTarihi));
-    addButton(addCell(row, ""), "Düzenle", () => openEditDialog(user));
-
-    tableBody.appendChild(row);
-  }
+  addCell(row, user.KullaniciAdi);
+  addCell(row, user.AdSoyad);
+  addCell(row, user.RolAdi);
+  addCell(row, user.Aktif ? "Aktif" : "Pasif");
+  addCell(row, formatDate(user.OlusturmaTarihi));
+  addButton(addCell(row, ""), "Düzenle", () => openEditDialog(user));
+  return row;
 }
 
 // ---------- Ekleme ----------

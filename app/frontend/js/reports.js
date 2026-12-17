@@ -79,17 +79,17 @@ async function showReport() {
     }
     tableHead.replaceChildren(headRow);
 
-    tableBody.replaceChildren();
-    if (data.length === 0) addEmptyRow(tableBody, "Kayıt bulunamadı.", report.columns.length);
-    for (const item of data) {
+    // Ekranda 10'arlı sayfalar (layout.js); PDF ve Excel dosyasında bütün kayıtlar olur
+    resetPage(tableBody); // Her yeni rapor 1. sayfadan başlar
+    showPagedRows(tableBody, data, (item) => {
       const row = document.createElement("tr");
       for (const [field, title, format] of report.columns) {
         const value = item[field];
         if (value === null) addCell(row, "-");
         else addCell(row, format ? format(value) : value);
       }
-      tableBody.appendChild(row);
-    }
+      return row;
+    }, "Kayıt bulunamadı.", report.columns.length);
     message.hidden = true;
   } catch (error) {
     showMessage(message, error.message, true);
