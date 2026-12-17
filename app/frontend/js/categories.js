@@ -49,17 +49,17 @@ async function deleteCategory(category) {
 
 async function loadCategories() {
   const categories = await apiRequest("/api/categories");
-  tableBody.replaceChildren();
+  showPagedRows(tableBody, categories, createCategoryRow, "Kategori yok.", 3); // 10'arlı sayfalar (layout.js)
+}
 
-  for (const category of categories) {
-    const row = document.createElement("tr");
-    addCell(row, category.KategoriAdi);
-    addCell(row, category.Aciklama || "-");
-    const actions = addCell(row, "");
-    if (can(user, "GuncellemeYetkisi")) addButton(actions, "Düzenle", () => startEdit(category));
-    if (can(user, "SilmeYetkisi")) addButton(actions, "Sil", () => deleteCategory(category), "danger");
-    tableBody.appendChild(row);
-  }
+function createCategoryRow(category) {
+  const row = document.createElement("tr");
+  addCell(row, category.KategoriAdi);
+  addCell(row, category.Aciklama || "-");
+  const actions = addCell(row, "");
+  if (can(user, "GuncellemeYetkisi")) addButton(actions, "Düzenle", () => startEdit(category));
+  if (can(user, "SilmeYetkisi")) addButton(actions, "Sil", () => deleteCategory(category), "danger");
+  return row;
 }
 
 form.addEventListener("submit", async (event) => {

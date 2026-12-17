@@ -46,16 +46,16 @@ async function deleteBrand(brand) {
 
 async function loadBrands() {
   const brands = await apiRequest("/api/brands");
-  tableBody.replaceChildren();
+  showPagedRows(tableBody, brands, createBrandRow, "Marka yok.", 2); // 10'arlı sayfalar (layout.js)
+}
 
-  for (const brand of brands) {
-    const row = document.createElement("tr");
-    addCell(row, brand.MarkaAdi);
-    const actions = addCell(row, "");
-    if (can(user, "GuncellemeYetkisi")) addButton(actions, "Düzenle", () => startEdit(brand));
-    if (can(user, "SilmeYetkisi")) addButton(actions, "Sil", () => deleteBrand(brand), "danger");
-    tableBody.appendChild(row);
-  }
+function createBrandRow(brand) {
+  const row = document.createElement("tr");
+  addCell(row, brand.MarkaAdi);
+  const actions = addCell(row, "");
+  if (can(user, "GuncellemeYetkisi")) addButton(actions, "Düzenle", () => startEdit(brand));
+  if (can(user, "SilmeYetkisi")) addButton(actions, "Sil", () => deleteBrand(brand), "danger");
+  return row;
 }
 
 form.addEventListener("submit", async (event) => {

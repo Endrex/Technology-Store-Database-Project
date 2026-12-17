@@ -69,26 +69,21 @@ async function loadProducts() {
   if (filterBrand.value) params.set("brand_id", filterBrand.value);
 
   const products = await apiRequest("/api/products?" + params);
-  tableBody.replaceChildren();
+  showPagedRows(tableBody, products, createProductRow, "Ürün bulunamadı.", 7); // 10'arlı sayfalar (layout.js)
+}
 
-  if (products.length === 0) {
-    addEmptyRow(tableBody, "Ürün bulunamadı.", 7);
-    return;
-  }
-
-  for (const product of products) {
-    const row = document.createElement("tr");
-    addCell(row, product.UrunAdi);
-    addCell(row, product.Kategori);
-    addCell(row, product.Marka);
-    addCell(row, formatMoney(product.Fiyat));
-    addCell(row, product.StokAdedi);
-    addCell(row, product.GarantiSuresi + " ay");
-    const actions = addCell(row, "");
-    if (can(user, "GuncellemeYetkisi")) addButton(actions, "Düzenle", () => startEdit(product.UrunID));
-    if (can(user, "SilmeYetkisi")) addButton(actions, "Sil", () => deleteProduct(product), "danger");
-    tableBody.appendChild(row);
-  }
+function createProductRow(product) {
+  const row = document.createElement("tr");
+  addCell(row, product.UrunAdi);
+  addCell(row, product.Kategori);
+  addCell(row, product.Marka);
+  addCell(row, formatMoney(product.Fiyat));
+  addCell(row, product.StokAdedi);
+  addCell(row, product.GarantiSuresi + " ay");
+  const actions = addCell(row, "");
+  if (can(user, "GuncellemeYetkisi")) addButton(actions, "Düzenle", () => startEdit(product.UrunID));
+  if (can(user, "SilmeYetkisi")) addButton(actions, "Sil", () => deleteProduct(product), "danger");
+  return row;
 }
 
 form.addEventListener("submit", async (event) => {
@@ -131,11 +126,13 @@ newButton.addEventListener("click", () => {
 
 filterForm.addEventListener("submit", (event) => {
   event.preventDefault();
+  resetPage(tableBody); // Yeni arama: 1. sayfadan başla
   loadProducts().catch((error) => showMessage(message, error.message, true));
 });
 
 document.getElementById("clear-filter").addEventListener("click", () => {
   filterForm.reset();
+  resetPage(tableBody);
   loadProducts().catch((error) => showMessage(message, error.message, true));
 });
 
