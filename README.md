@@ -186,11 +186,80 @@ pip install -r requirements.txt
 copy .env.example .env
 ```
 
-`.env` dosyasındaki `DB_SERVER`, `JWT_SECRET` ve `BACKUP_DIR` değerlerini kendi bilgisayarınıza göre
-düzenleyin. Bağlantı Windows kimlik doğrulamasıyla yapılır. `BACKUP_DIR` klasörüne SQL Server
-servisinin yazabilmesi gerekir.
+**2. `.env` dosyasını doldur**
 
-**2. Veritabanını kur**
+`.env` dosyasını Not Defteri ya da VS Code ile açın. Değerler tırnaksız yazılır, `=` işaretinin
+iki yanında boşluk olmaz. Bu dosya Git'e gönderilmez; her ekip üyesi kendi bilgisayarında ayrıca
+oluşturur.
+
+| Anahtar | Ne yazılır? |
+|---|---|
+| `DB_SERVER` | SQL Server'ın adı (aşağıda) |
+| `DB_NAME` | `TeknolojiMagazasi` (değiştirmeyin) |
+| `DB_DRIVER` | `ODBC Driver 18 for SQL Server` (değiştirmeyin) |
+| `JWT_SECRET` | Kendi ürettiğiniz rastgele anahtar (aşağıda) |
+| `JWT_EXPIRE_MINUTES` | Oturum süresi, dakika (`60`) |
+| `BACKUP_DIR` | Yedeklerin yazılacağı klasör (aşağıda) |
+
+<details>
+<summary><b>DB_SERVER: sunucu adını bulmak</b></summary>
+
+SSMS'i açın. Açılışta gelen **Connect to Server** penceresindeki **Server name** kutusunda yazanı
+`.env`'e aynen yazın.
+
+| SSMS'te görünen | `.env`'e yazılan |
+|---|---|
+| `localhost` veya bilgisayar adı (ör. `DESKTOP-AB12`) | `DB_SERVER=localhost` |
+| `localhost\SQLEXPRESS` veya `DESKTOP-AB12\SQLEXPRESS` | `DB_SERVER=localhost\SQLEXPRESS` |
+
+SSMS'te emin olamazsanız PowerShell'de `Get-Service MSSQL*` komutunu çalıştırın.
+`MSSQLSERVER` görünüyorsa `localhost`, `MSSQL$SQLEXPRESS` görünüyorsa `localhost\SQLEXPRESS` yazın.
+Bağlantı Windows kullanıcınızla yapılır; kullanıcı adı ve şifre gerekmez.
+
+ODBC sürücüsünün kurulu olup olmadığını görmek için:
+
+```powershell
+Get-OdbcDriver -Name "ODBC Driver 18*"
+```
+
+Sonuç boşsa Microsoft'un sitesinden **ODBC Driver 18 for SQL Server**'ı indirip kurun.
+</details>
+
+<details>
+<summary><b>JWT_SECRET: anahtar üretmek</b></summary>
+
+Giriş token'larını imzalayan gizli anahtardır. venv açıkken şu komutu çalıştırın:
+
+```powershell
+python -c "import secrets; print(secrets.token_urlsafe(48))"
+```
+
+Çıkan uzun metni kopyalayıp `JWT_SECRET=` satırına yapıştırın. Bu değer olmadan uygulama
+açılmaz. Her ekip üyesi kendi anahtarını üretir; anahtar kimseyle paylaşılmaz ve Git'e
+gönderilmez. `.env.example`'daki örnek metni olduğu gibi bırakmayın: bu metni bilen biri sahte
+token üretebilir.
+</details>
+
+<details>
+<summary><b>BACKUP_DIR: yedek klasörü</b></summary>
+
+Varsayılan `C:\ProjeYedek` çoğu bilgisayarda olduğu gibi kullanılabilir. Klasör yoksa ilk yedekte
+uygulama tarafından oluşturulur.
+
+Yedek dosyasını uygulama değil, **SQL Server servisi** yazar. Bu yüzden Masaüstü ya da Belgeler
+gibi kişisel klasörleri seçmeyin; servisin bunlara erişimi yoktur. `C:\` altındaki bir klasör
+genellikle sorunsuz çalışır.
+
+**Yedekleme** sayfasında `Operating system error 5 (Access is denied)` hatası çıkarsa servise
+klasörde yazma izni verin:
+
+1. Klasöre sağ tıklayın → **Özellikler** → **Güvenlik** → **Düzenle** → **Ekle**.
+2. Ad olarak `NT Service\MSSQLSERVER` yazın (Express kullanıyorsanız `NT Service\MSSQL$SQLEXPRESS`),
+   **Adları Denetle** → **Tamam**.
+3. Eklenen hesap için **Değiştir** kutusunu işaretleyip **Tamam**'a basın.
+</details>
+
+**3. Veritabanını kur**
 
 ```powershell
 python scripts/db_kur.py
@@ -201,7 +270,7 @@ procedure'ler, view'lar, roller ve örnek veri.
 
 > ⚠️ Var olan `TeknolojiMagazasi` veritabanını silip yeniden oluşturur.
 
-**3. İlk kullanıcıyı oluştur**
+**4. İlk kullanıcıyı oluştur**
 
 ```powershell
 python scripts/create_admin.py
@@ -209,7 +278,7 @@ python scripts/create_admin.py
 
 Kullanıcı adı, rol ve şifre sorulur. Şifre ekranda görünmez, veritabanına bcrypt özeti olarak yazılır.
 
-**4. Uygulamayı başlat**
+**5. Uygulamayı başlat**
 
 ```powershell
 cd app\backend
