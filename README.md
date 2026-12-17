@@ -177,7 +177,9 @@ istekte veritabanından okunduğu için değişiklik yeniden giriş gerektirmede
 
 **Gerekenler:** Windows, SQL Server (Express yeterli), ODBC Driver 18 for SQL Server, Python 3.10+
 
-**1. Ortamı hazırla** (proje ana klasöründe)
+### 1. Ortamı hazırla
+
+Proje ana klasöründe:
 
 ```powershell
 python -m venv venv
@@ -186,7 +188,7 @@ pip install -r requirements.txt
 copy .env.example .env
 ```
 
-**2. `.env` dosyasını doldur**
+### 2. `.env` dosyasını doldur
 
 `.env` dosyasını Not Defteri ya da VS Code ile açın. Değerler tırnaksız yazılır, `=` işaretinin
 iki yanında boşluk olmaz. Bu dosya Git'e gönderilmez; her ekip üyesi kendi bilgisayarında ayrıca
@@ -201,8 +203,7 @@ oluşturur.
 | `JWT_EXPIRE_MINUTES` | Oturum süresi, dakika (`60`) |
 | `BACKUP_DIR` | Yedeklerin yazılacağı klasör (aşağıda) |
 
-<details>
-<summary><b>DB_SERVER: sunucu adını bulmak</b></summary>
+#### DB_SERVER: sunucu adını bulmak
 
 SSMS'i açın. Açılışta gelen **Connect to Server** penceresindeki **Server name** kutusunda yazanı
 `.env`'e aynen yazın.
@@ -223,10 +224,8 @@ Get-OdbcDriver -Name "ODBC Driver 18*"
 ```
 
 Sonuç boşsa Microsoft'un sitesinden **ODBC Driver 18 for SQL Server**'ı indirip kurun.
-</details>
 
-<details>
-<summary><b>JWT_SECRET: anahtar üretmek</b></summary>
+#### JWT_SECRET: anahtar üretmek
 
 Giriş token'larını imzalayan gizli anahtardır. Ezberlenecek ya da elle uydurulacak bir şifre
 değildir; bilgisayara rastgele ürettirilir.
@@ -261,10 +260,8 @@ değildir; bilgisayara rastgele ürettirilir.
 `JWT_SECRET` satırı boş kalırsa uygulama açılmaz ve `.env dosyasinda JWT_SECRET tanimli degil.`
 hatası verir. Anahtar sonradan değiştirilirse, o an açık olan oturumlar düşer; yeniden giriş
 yapmak yeterlidir.
-</details>
 
-<details>
-<summary><b>BACKUP_DIR: yedek klasörü</b></summary>
+#### BACKUP_DIR: yedek klasörü
 
 Varsayılan `C:\ProjeYedek` çoğu bilgisayarda olduğu gibi kullanılabilir. Klasör yoksa ilk yedekte
 uygulama tarafından oluşturulur.
@@ -280,9 +277,8 @@ klasörde yazma izni verin:
 2. Ad olarak `NT Service\MSSQLSERVER` yazın (Express kullanıyorsanız `NT Service\MSSQL$SQLEXPRESS`),
    **Adları Denetle** → **Tamam**.
 3. Eklenen hesap için **Değiştir** kutusunu işaretleyip **Tamam**'a basın.
-</details>
 
-**3. Veritabanını kur**
+### 3. Veritabanını kur
 
 ```powershell
 python scripts/db_kur.py
@@ -293,7 +289,7 @@ procedure'ler, view'lar, roller ve örnek veri.
 
 > ⚠️ Var olan `TeknolojiMagazasi` veritabanını silip yeniden oluşturur.
 
-**4. İlk kullanıcıyı oluştur**
+### 4. İlk kullanıcıyı oluştur
 
 ```powershell
 python scripts/create_admin.py
@@ -301,7 +297,7 @@ python scripts/create_admin.py
 
 Kullanıcı adı, rol ve şifre sorulur. Şifre ekranda görünmez, veritabanına bcrypt özeti olarak yazılır.
 
-**5. Uygulamayı başlat**
+### 5. Uygulamayı başlat
 
 ```powershell
 cd app\backend
