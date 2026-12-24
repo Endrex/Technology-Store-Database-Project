@@ -1,0 +1,139 @@
+/* main.css: Tüm sayfaların ortak görünümü. Her HTML dosyası bu tek dosyayı kullanır. */
+
+/* Renkler tek yerde: birini değiştirince bütün sayfalar değişir */
+:root {
+  --ana: #1e3a8a;        /* Üst menü, butonlar ve vurgular */
+  --ana-koyu: #172e6e;   /* Butonun üzerine gelince */
+  --zemin: #f3f4f6;      /* Sayfa arka planı */
+  --cizgi: #d9dde3;      /* Kenarlıklar */
+  --yazi: #1f2937;
+  --soluk: #5b6678;      /* Açıklama yazıları */
+  --kirmizi: #b91c1c;
+}
+
+html { overflow-y: scroll; } /* Kaydırma çubuğu hep dursun; yoksa sayfa değişince üst menü kayar */
+* { box-sizing: border-box; } /* Genişliğe kenar boşluğu ve çerçeve de dahil olsun */
+[hidden] { display: none !important; } /* hidden özelliği her zaman gizlesin */
+
+body {
+  margin: 0;
+  font-family: "Segoe UI", Arial, sans-serif; /* Windows'ta hazır gelen yazı tipi (internet gerekmez) */
+  background: var(--zemin);
+  color: var(--yazi);
+}
+
+/* ---------- Üst menü (layout.js doldurur) ---------- */
+#site-header { background: var(--ana); color: white; }
+.top-row { display: flex; align-items: center; justify-content: space-between; padding: 12px 24px; } /* Mağaza adı solda, kullanıcı sağda */
+.brand { font-size: 1.2rem; font-weight: 700; color: white; text-decoration: none; }
+.user-box { display: flex; align-items: center; gap: 12px; }
+.user-box button { padding: 5px 14px; background: white; color: var(--ana); }
+.user-box button:hover { background: var(--zemin); }
+#site-header nav { display: flex; flex-wrap: wrap; padding: 0 14px; background: white; border-bottom: 1px solid var(--cizgi); } /* Bağlantılar tek sırada */
+#site-header nav a { padding: 11px 10px 8px; border-bottom: 3px solid transparent; color: var(--yazi); font-size: 0.92rem; text-decoration: none; }
+#site-header nav a:hover { background: var(--zemin); }
+#site-header nav a.active { border-bottom-color: var(--ana); color: var(--ana); } /* Açık olan sayfa. Kalın yazılmaz: yazı genişler, yandaki bağlantılar kayar */
+
+/* ---------- İçerik ---------- */
+.card {
+  max-width: 1160px;
+  margin: 24px auto; /* Sayfanın ortasında dursun */
+  padding: 24px;
+  background: white;
+  border: 1px solid var(--cizgi);
+  border-radius: 6px;
+}
+h1 { margin: 0 0 16px; font-size: 1.6rem; }
+h2 { font-size: 1.2rem; }
+.page-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 16px; } /* Başlık solda, "+ Yeni" butonu sağda */
+.page-head h1 { margin: 0; }
+.box { margin: 24px 0; padding: 4px 20px 20px; border: 1px solid var(--cizgi); border-radius: 8px; } /* Sayfa içindeki ayrı bölüm */
+.panel { margin-top: 24px; padding: 4px 20px 20px; border: 1px solid var(--ana); border-radius: 8px; } /* İçe aktarmadaki hata listesi */
+
+/* ---------- Giriş sayfası ---------- */
+.login-page { display: flex; align-items: center; justify-content: center; min-height: 100vh; background: var(--zemin); }
+.login-card { width: 100%; max-width: 380px; padding: 32px; }
+.login-card button { width: 100%; margin-top: 20px; }
+
+/* ---------- Form öğeleri ---------- */
+label { display: block; margin-top: 12px; font-weight: 600; font-size: 0.92rem; }
+input, select {
+  width: 100%;
+  margin-top: 4px;
+  padding: 9px 10px;
+  border: 1px solid #c3ccd9;
+  border-radius: 6px;
+  height: 40px; /* Yazı kutusu ve seçim kutusu aynı boyda */
+  background: white;
+  font: inherit;
+  font-weight: 400;
+}
+input:focus, select:focus, button:focus-visible, a:focus-visible { outline: 2px solid #93b4fb; outline-offset: 1px; } /* Klavyeyle gezerken nerede olduğu görünsün */
+input[type="checkbox"] { width: auto; height: auto; margin: 0; }
+input[type="file"] { height: auto; }
+label.checkbox { display: flex; align-items: center; gap: 8px; }
+
+button {
+  padding: 9px 16px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: var(--ana);
+  color: white;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+button:hover { background: var(--ana-koyu); }
+button:disabled { opacity: 0.5; cursor: not-allowed; }
+button.secondary { background: white; border-color: #c3ccd9; color: var(--yazi); } /* İptal, Temizle gibi ikincil butonlar */
+button.secondary:hover { background: var(--zemin); }
+button.danger { background: white; border-color: #e5b4b4; color: var(--kirmizi); } /* Sil */
+button.danger:hover { background: var(--kirmizi); color: white; }
+
+.create-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 0 14px; align-items: end; } /* Alanlar sığdığı kadar yan yana */
+.create-form > button { justify-self: start; margin-top: 12px; }
+.buttons { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+dialog .buttons { grid-column: 1 / -1; margin-top: 20px; }
+#report-form .buttons { grid-column: 1 / -1; } /* Üç buton tek satırda dursun */
+.pagination { display: flex; align-items: center; justify-content: center; gap: 12px; margin-top: 12px; } /* Önceki | Sayfa 1 / 3 | Sonraki */
+
+/* Arama kutuları: gri zeminli şerit */
+#filter-form, #report-form { margin-bottom: 16px; padding: 4px 16px 16px; background: var(--zemin); border-radius: 8px; }
+
+/* ---------- Mesajlar ---------- */
+.muted { color: var(--soluk); }
+.error, .success { margin: 12px 0; padding: 10px 14px; border-radius: 6px; }
+.error { color: #991b1b; background: #fee2e2; }
+.success { color: #166534; background: #dcfce7; }
+#message { position: sticky; top: 12px; z-index: 1; } /* Sayfa aşağı kaydırılmış olsa da mesaj görünsün */
+
+/* ---------- Tablolar ---------- */
+table { width: 100%; border-collapse: collapse; margin-top: 12px; }
+th, td { padding: 10px; border-bottom: 1px solid var(--cizgi); text-align: left; }
+th { font-size: 0.85rem; color: var(--soluk); background: var(--zemin); }
+tbody tr:hover { background: #f8faff; } /* Hangi satırda olduğu belli olsun */
+td:has(button) { white-space: nowrap; } /* Düzenle ve Sil yan yana kalsın */
+tr.inactive td { color: #7b8494; } /* Pasif kullanıcılar soluk */
+td button { margin: 2px 4px 2px 0; padding: 5px 12px; font-size: 0.88rem; }
+td button:not(.danger) { background: white; border-color: #b7c8f3; color: var(--ana); } /* Satır butonları sade; tablo boğulmasın */
+td button:not(.danger):hover { background: var(--ana); color: white; }
+
+/* ---------- Pencereler ---------- */
+dialog { position: fixed; width: calc(100% - 32px); max-width: 620px; padding: 24px; border: none; border-radius: 10px; color: var(--yazi); }
+dialog::backdrop { background: rgba(15, 23, 42, 0.5); } /* Pencere açıkken arka plan kararır */
+dialog h2 { margin: 0 48px 8px 0; } /* Sağda × için yer bırak */
+#detail-info { white-space: pre-line; line-height: 1.6; } /* Metindeki satır sonları görünsün */
+dialog h3 { margin: 24px 0 0; padding-top: 16px; border-top: 1px solid var(--cizgi); }
+.close-button { position: absolute; top: 16px; right: 16px; width: 36px; height: 36px; padding: 0; background: transparent; color: var(--soluk); font-size: 1.5rem; line-height: 1; }
+.close-button:hover { background: var(--zemin); color: var(--yazi); }
+
+/* ---------- Müşteri formundaki telefon listesi ---------- */
+.phone-section { grid-column: 1 / -1; margin: 16px 0 0; border: 1px solid var(--cizgi); border-radius: 6px; padding: 8px 14px 14px; }
+.phone-row { display: flex; gap: 8px; align-items: center; max-width: 360px; margin-bottom: 8px; }
+.phone-row input { margin-top: 0; }
+
+/* ---------- Dar ekran (telefon) ---------- */
+@media (max-width: 800px) {
+  .card { margin: 12px; padding: 16px; }
+  table { display: block; overflow-x: auto; } /* Geniş tablo kendi içinde kaysın */
+}

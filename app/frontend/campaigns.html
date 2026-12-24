@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kampanyalar - Teknoloji Mağazası</title>
+  <link rel="stylesheet" href="css/main.css">
+</head>
+<body>
+  <header id="site-header"></header>
+
+  <main class="card">
+    <div class="page-head">
+      <h1>Kampanyalar</h1>
+      <button type="button" id="new-button" hidden>+ Yeni Kampanya</button>
+    </div>
+    <p id="message" hidden></p>
+
+    <section id="content" hidden>
+      <!-- Pencere: "+ Yeni" veya "Düzenle" butonuyla açılır; aynı form ikisi için de kullanılır -->
+      <dialog id="form-dialog">
+        <h2 id="form-title">Yeni Kampanya</h2>
+        <p class="dialog-message" hidden></p>
+        <form id="campaign-form" class="create-form">
+          <label>Kampanya adı <input name="KampanyaAdi" maxlength="100" required></label>
+          <label>İndirim oranı (%) <input name="IndirimOrani" type="number" min="0" max="100" step="0.01" required></label>
+          <label>Başlangıç tarihi <input name="BaslangicTarihi" type="date" required></label>
+          <label>Bitiş tarihi <input name="BitisTarihi" type="date" required></label>
+          <div class="buttons">
+            <button type="submit" id="submit-button">Ekle</button>
+            <button type="button" class="secondary" id="cancel-edit">İptal</button>
+          </div>
+        </form>
+      </dialog>
+
+      <table>
+        <thead>
+          <tr>
+            <th>Kampanya</th><th>İndirim</th><th>Başlangıç</th><th>Bitiş</th><th>Durum</th><th>İşlem</th>
+          </tr>
+        </thead>
+        <tbody id="campaign-rows"></tbody>
+      </table>
+
+      <!-- Seçilen kampanyanın ürünleri penceresi: "Ürünler" butonuna basınca açılır -->
+      <dialog id="campaign-products">
+        <h2 id="panel-title"></h2>
+        <p id="panel-message" class="dialog-message" hidden></p>
+
+        <!-- Ürün ekleme formu sadece GuncellemeYetkisi olanlara görünür -->
+        <form id="add-product-form" class="create-form">
+          <label>Kampanyaya ürün ekle
+            <select id="product-select"></select>
+          </label>
+          <button type="submit">Ürünü Ekle</button>
+        </form>
+
+        <table>
+          <thead>
+            <tr><th>Ürün</th><th>Fiyat</th><th>İndirimli fiyat</th><th>İşlem</th></tr>
+          </thead>
+          <tbody id="campaign-product-rows"></tbody>
+        </table>
+      </dialog>
+    </section>
+  </main>
+
+  <script src="js/api.js?v=3"></script>
+  <script src="js/layout.js?v=3"></script>
+  <script src="js/campaigns.js?v=3"></script>
+</body>
+</html>

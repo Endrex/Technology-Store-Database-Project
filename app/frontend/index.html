@@ -1,0 +1,30 @@
+<!DOCTYPE html> <!-- Tarayıcıya bunun bir HTML5 sayfası olduğunu söyler -->
+<html lang="tr"> <!-- Sayfanın dili Türkçe -->
+<head>
+  <meta charset="UTF-8"> <!-- Türkçe karakterlerin (ç, ş, ğ...) doğru görünmesi için -->
+  <meta name="viewport" content="width=device-width, initial-scale=1"> <!-- Telefonda da düzgün ölçeklensin -->
+  <title>Giriş - Teknoloji Mağazası</title> <!-- Tarayıcı sekmesinde görünen başlık -->
+  <link rel="stylesheet" href="css/main.css"> <!-- Ortak görünüm dosyası (yerel, CDN yok) -->
+</head>
+<body class="login-page"> <!-- login-page sınıfı: CSS'te kutuyu ekranın ortasına alır -->
+  <main class="card login-card"> <!-- Beyaz giriş kutusu -->
+    <h1>Teknoloji Mağazası</h1> <!-- Sayfa başlığı -->
+    <p class="muted">Devam etmek için giriş yapın.</p> <!-- Gri açıklama yazısı -->
+
+    <form id="login-form"> <!-- login.js bu formu id'sinden bulur -->
+      <label for="username">Kullanıcı adı</label> <!-- for: etikete tıklayınca kutuya odaklanır -->
+      <input id="username" name="username" autocomplete="username" autofocus> <!-- Kullanıcı adı kutusu; sayfa açılınca imleç burada -->
+
+      <label for="password">Şifre</label> <!-- Şifre etiketi -->
+      <input id="password" name="password" type="password" autocomplete="current-password"> <!-- type="password": yazılanlar nokta olarak görünür -->
+
+      <p id="message" class="error" hidden></p> <!-- Hata mesajı kutusu; başta gizli, login.js doldurur -->
+
+      <button type="submit">Giriş Yap</button> <!-- Formu gönderir (Enter tuşu da çalışır) -->
+    </form>
+  </main>
+
+  <script src="js/api.js?v=3"></script> <!-- Önce ortak yardımcılar yüklenir (getToken, saveToken...) -->
+  <script src="js/login.js?v=3"></script> <!-- Sonra giriş formu davranışı; api.js'teki fonksiyonları kullanır -->
+</body>
+</html>

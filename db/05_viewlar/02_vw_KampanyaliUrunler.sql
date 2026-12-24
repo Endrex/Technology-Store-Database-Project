@@ -2,16 +2,16 @@
 -- Aktif = bugun baslangic ile bitis tarihi arasinda (iki gun de dahil).
 -- Urun birden cok aktif kampanyadaysa her kampanya icin ayri satir gelir;
 -- satista en yuksek indirimi backend secer (K20).
-CREATE OR ALTER VIEW dbo.vw_KampanyaliUrunler
+CREATE VIEW dbo.vw_KampanyaliUrunler
 AS
 SELECT c.KampanyaAdi,
        u.UrunAdi,
        u.Fiyat,
        c.IndirimOrani,
-       CAST(ROUND(u.Fiyat * (100 - c.IndirimOrani) / 100, 2) AS DECIMAL(10,2)) AS IndirimliFiyat,   -- kurusa yuvarlanir
+       CAST(u.Fiyat * (100 - c.IndirimOrani) / 100 AS DECIMAL(10,2)) AS IndirimliFiyat,   -- kurusa yuvarlanir
        c.BitisTarihi
 FROM dbo.Kampanya c
-JOIN dbo.UrunKampanya uk ON uk.KampanyaID = c.KampanyaID
-JOIN dbo.Urun u          ON u.UrunID      = uk.UrunID
-WHERE CAST(SYSDATETIME() AS DATE) BETWEEN c.BaslangicTarihi AND c.BitisTarihi;
+INNER JOIN dbo.UrunKampanya uk ON uk.KampanyaID = c.KampanyaID
+INNER JOIN dbo.Urun u          ON u.UrunID      = uk.UrunID
+WHERE CAST(GETDATE() AS DATE) BETWEEN c.BaslangicTarihi AND c.BitisTarihi;
 GO

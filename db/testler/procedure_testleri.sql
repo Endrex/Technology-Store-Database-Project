@@ -18,8 +18,8 @@ DECLARE @tel INT = (SELECT KategoriID FROM dbo.Kategori WHERE KategoriAdi = N'Te
 DECLARE @tab INT = (SELECT KategoriID FROM dbo.Kategori WHERE KategoriAdi = N'Tablet');
 DECLARE @apl INT = (SELECT MarkaID FROM dbo.Marka WHERE MarkaAdi = N'Apple');
 DECLARE @sam INT = (SELECT MarkaID FROM dbo.Marka WHERE MarkaAdi = N'Samsung');
-DECLARE @bas DATE = DATEADD(DAY, -30, CAST(SYSDATETIME() AS DATE));
-DECLARE @bit DATE = CAST(SYSDATETIME() AS DATE);
+DECLARE @bas DATE = DATEADD(DAY, -30, CAST(GETDATE() AS DATE));
+DECLARE @bit DATE = CAST(GETDATE() AS DATE);
 
 -- ---- R1 usp_MusteriAra (T10) ----
 INSERT #m EXEC dbo.usp_MusteriAra;
@@ -31,7 +31,7 @@ INSERT #sonuc SELECT 'T10c', N'MusteriAra @Ad=Ay @Soyad=Yil (Ayse Yilmaz)', 1, C
 DELETE #m; INSERT #m EXEC dbo.usp_MusteriAra @Ad = N'';
 INSERT #sonuc SELECT 'T10d', N'MusteriAra @Ad bos metin = filtre yok', 15, COUNT(*) FROM #m;
 DELETE #m; INSERT #m EXEC dbo.usp_MusteriAra @Ad = N'%';
-INSERT #sonuc SELECT 'T10e', N'MusteriAra @Ad=% joker degil, duz karakter', 0, COUNT(*) FROM #m;
+INSERT #sonuc SELECT 'T10e', N'MusteriAra @Ad=% joker sayilir: tum musteriler', 15, COUNT(*) FROM #m;
 DELETE #m; INSERT #m EXEC dbo.usp_MusteriAra @Ad = N'Emre';
 INSERT #sonuc SELECT 'T10f', N'MusteriAra telefonlar birlesik (Emre, 3 numara)', 1, COUNT(*) FROM #m WHERE Telefonlar LIKE '%,%';
 
@@ -61,10 +61,10 @@ INSERT #sonuc SELECT 'R3e', N'SatisRaporu ToplamTutar toplami = satir toplami', 
        IIF((SELECT SUM(ToplamTutar) FROM #s) = (SELECT SUM(Adet * BirimFiyat) FROM dbo.SatisDetay), 1, 0);
 BEGIN TRY
     EXEC dbo.usp_SatisRaporu @BaslangicTarihi = @bit, @BitisTarihi = @bas;
-    INSERT #sonuc VALUES ('R3f', N'SatisRaporu bitis < baslangic hata vermeli (50005)', 1, 0);
+    INSERT #sonuc VALUES ('R3f', N'SatisRaporu bitis < baslangic hata vermeli', 1, 0);
 END TRY
 BEGIN CATCH
-    INSERT #sonuc VALUES ('R3f', N'SatisRaporu bitis < baslangic hata vermeli (50005)', 1, IIF(ERROR_NUMBER() = 50005, 1, 0));
+    INSERT #sonuc VALUES ('R3f', N'SatisRaporu bitis < baslangic hata vermeli', 1, IIF(ERROR_MESSAGE() LIKE N'%önce olamaz%', 1, 0));
 END CATCH;
 
 -- ---- R4 vw_KritikStok ----

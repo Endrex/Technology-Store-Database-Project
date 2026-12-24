@@ -9,7 +9,7 @@ CREATE TABLE dbo.SilinmisUrunKayitlari (
     StokAdedi     INT               NOT NULL,
     GarantiSuresi SMALLINT          NOT NULL,
     EklenmeTarihi DATETIME2(0)      NOT NULL,
-    SilinmeTarihi DATETIME2(0)      NOT NULL CONSTRAINT DF_SilinmisUrun_SilinmeTarihi DEFAULT SYSDATETIME(),
+    SilinmeTarihi DATETIME2(0)      NOT NULL CONSTRAINT DF_SilinmisUrun_SilinmeTarihi DEFAULT GETDATE(),
     SilenKullanici NVARCHAR(128)    NULL     CONSTRAINT DF_SilinmisUrun_SilenKullanici DEFAULT SUSER_SNAME(),
     CONSTRAINT PK_SilinmisUrunKayitlari PRIMARY KEY (SilinenUrunID)
 );

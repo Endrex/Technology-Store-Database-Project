@@ -7,7 +7,7 @@ CREATE TABLE dbo.Musteri (
     Email       VARCHAR(100)      NULL,
     Il          NVARCHAR(50)      NOT NULL,
     Ilce        NVARCHAR(50)      NOT NULL,
-    KayitTarihi DATETIME2(0)      NOT NULL CONSTRAINT DF_Musteri_KayitTarihi DEFAULT SYSDATETIME(),
+    KayitTarihi DATETIME2(0)      NOT NULL CONSTRAINT DF_Musteri_KayitTarihi DEFAULT GETDATE(),
     CONSTRAINT PK_Musteri       PRIMARY KEY (MusteriID),
     CONSTRAINT CK_Musteri_Email CHECK (Email LIKE '%@%')
 );

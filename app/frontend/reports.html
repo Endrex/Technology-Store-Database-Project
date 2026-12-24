@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Raporlar - Teknoloji Mağazası</title>
+  <link rel="stylesheet" href="css/main.css">
+</head>
+<body>
+  <header id="site-header"></header>
+
+  <main class="card">
+    <h1>Raporlar</h1>
+    <p id="message" hidden></p>
+
+    <section id="content" hidden>
+      <form id="report-form" class="create-form">
+        <label>Rapor <select id="report-select"></select></label>
+
+        <!-- Filtreler: data-report, kutunun hangi raporda görüneceğini söyler; name, backend'in beklediği parametre adı -->
+        <label data-report="customers">Ad <input name="first_name" placeholder="Ör: Ay"></label>
+        <label data-report="customers">Soyad <input name="last_name"></label>
+
+        <label data-report="products">Ürün adı <input name="name" placeholder="Ör: Galaxy"></label>
+        <label data-report="products">Kategori
+          <select name="category_id" id="category-select"><option value="">Tümü</option></select>
+        </label>
+        <label data-report="products">Marka
+          <select name="brand_id" id="brand-select"><option value="">Tümü</option></select>
+        </label>
+
+        <label data-report="sales">Başlangıç tarihi <input name="start_date" type="date"></label>
+        <label data-report="sales">Bitiş tarihi <input name="end_date" type="date"></label>
+        <label data-report="sales">Müşteri adı <input name="customer_name" placeholder="Ör: Ayşe"></label>
+
+        <div class="buttons">
+          <button type="submit">Göster</button>
+          <button type="button" class="secondary" id="pdf-button">PDF İndir</button>
+          <button type="button" class="secondary" id="excel-button">Excel İndir</button>
+        </div>
+      </form>
+
+      <h2 id="report-title"></h2>
+      <table>
+        <thead id="report-head"></thead>
+        <tbody id="report-rows"></tbody>
+      </table>
+      <p class="muted" id="report-count"></p>
+    </section>
+  </main>
+
+  <script src="js/api.js?v=3"></script>
+  <script src="js/layout.js?v=3"></script>
+  <script src="js/reports.js?v=3"></script>
+</body>
+</html>

@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kategoriler - Teknoloji Mağazası</title>
+  <link rel="stylesheet" href="css/main.css">
+</head>
+<body>
+  <header id="site-header"></header>
+
+  <main class="card">
+    <div class="page-head">
+      <h1>Kategoriler</h1>
+      <button type="button" id="new-button" hidden>+ Yeni Kategori</button>
+    </div>
+    <p id="message" hidden></p>
+
+    <section id="content" hidden>
+      <!-- Pencere: "+ Yeni" veya "Düzenle" butonuyla açılır; aynı form ikisi için de kullanılır -->
+      <dialog id="form-dialog">
+        <h2 id="form-title">Yeni Kategori</h2>
+        <p class="dialog-message" hidden></p>
+        <form id="category-form" class="create-form">
+          <label>Kategori adı <input name="KategoriAdi" maxlength="50" required></label>
+          <label>Açıklama (isteğe bağlı) <input name="Aciklama" maxlength="200"></label>
+          <div class="buttons">
+            <button type="submit" id="submit-button">Ekle</button>
+            <button type="button" class="secondary" id="cancel-edit">İptal</button>
+          </div>
+        </form>
+      </dialog>
+
+      <table>
+        <thead>
+          <tr><th>Kategori adı</th><th>Açıklama</th><th>İşlem</th></tr>
+        </thead>
+        <tbody id="category-rows"></tbody>
+      </table>
+    </section>
+  </main>
+
+  <script src="js/api.js?v=3"></script>
+  <script src="js/layout.js?v=3"></script>
+  <script src="js/categories.js?v=3"></script>
+</body>
+</html>

@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Satışlar - Teknoloji Mağazası</title>
+  <link rel="stylesheet" href="css/main.css">
+</head>
+<body>
+  <header id="site-header"></header>
+
+  <main class="card">
+    <h1>Satışlar</h1>
+    <p id="message" hidden></p>
+
+    <section id="content" hidden>
+      <!-- Yeni satış: sadece EklemeYetkisi olanlara görünür.
+           <form> kullanılmadı: adet kutusunda Enter'a basınca satış yanlışlıkla tamamlanmasın. -->
+      <section id="sale-section" class="box" hidden>
+        <h2>Yeni Satış</h2>
+        <div class="create-form">
+          <label>Müşteri
+            <select id="customer-select"><option value="">Müşteri seçin</option></select>
+          </label>
+          <label>Ödeme tipi
+            <select id="payment-select">
+              <option value="Nakit">Nakit</option>
+              <option value="KrediKarti">Kredi Kartı</option>
+              <option value="Havale">Havale</option>
+            </select>
+          </label>
+        </div>
+
+        <h3>Sepet</h3>
+        <div class="create-form">
+          <label>Ürün
+            <select id="product-select"></select>
+          </label>
+          <label>Adet <input id="quantity-input" type="number" min="1" step="1" value="1"></label>
+          <button type="button" id="add-to-cart">Sepete Ekle</button>
+        </div>
+
+        <table>
+          <thead>
+            <tr><th>Ürün</th><th>Normal fiyat</th><th>İndirimli fiyat</th><th>Adet</th><th>Ara toplam</th><th>İşlem</th></tr>
+          </thead>
+          <tbody id="cart-rows"></tbody>
+        </table>
+        <p>
+          Normal tutar: <span id="cart-normal">₺0,00</span><br>
+          İndirim: <span id="cart-discount">₺0,00</span><br>
+          <strong>Sepet tutarı: <span id="cart-total">₺0,00</span></strong>
+        </p>
+        <button type="button" id="complete-sale">Satışı Tamamla</button>
+      </section>
+
+      <h2>Satış Listesi</h2>
+      <form id="filter-form" class="create-form">
+        <label>Başlangıç tarihi <input id="filter-start" type="date"></label>
+        <label>Bitiş tarihi <input id="filter-end" type="date"></label>
+        <label>Müşteri adı <input id="filter-customer" placeholder="Ör: Ayşe"></label>
+        <div class="buttons">
+          <button type="submit">Ara</button>
+          <button type="button" class="secondary" id="clear-filter">Temizle</button>
+        </div>
+      </form>
+
+      <table>
+        <thead>
+          <tr>
+            <th>No</th><th>Tarih</th><th>Müşteri</th><th>Satıcı</th><th>Ödeme</th>
+            <th>Ürün sayısı</th><th>Toplam</th><th>İşlem</th>
+          </tr>
+        </thead>
+        <tbody id="sale-rows"></tbody>
+      </table>
+
+      <!-- Satış detayı penceresi: "Detay" butonuna basınca açılır (× butonunu layout.js ekler) -->
+      <dialog id="sale-detail">
+        <h2>Satış Detayı</h2>
+        <p class="dialog-message" hidden></p>
+        <p id="detail-info"></p>
+        <table>
+          <thead>
+            <tr><th>Ürün</th><th>Adet</th><th>Birim fiyat</th><th>Satır tutarı</th></tr>
+          </thead>
+          <tbody id="detail-rows"></tbody>
+        </table>
+        <p><strong>Toplam: <span id="detail-total"></span></strong></p>
+      </dialog>
+    </section>
+  </main>
+
+  <script src="js/api.js?v=3"></script>
+  <script src="js/layout.js?v=3"></script>
+  <script src="js/sales.js?v=3"></script>
+</body>
+</html>
