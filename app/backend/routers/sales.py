@@ -88,8 +88,9 @@ def create_sale(data: SaleIn, connection=Depends(get_db),
         connection.commit()
     except pyodbc.Error as error:
         connection.rollback()
-        # 50001: trg_SatisDetay_Ekle trigger'inin "Yetersiz stok" hatasi
-        if "50001" in str(error):
+        # Yetersiz stok: trg_SatisDetay_Ekle'nin RAISERROR mesaji.
+        # CK_Urun_StokAdedi: ayni anda iki satis olursa stogun eksiye dusmesini engelleyen CHECK kisiti
+        if "Yetersiz stok" in str(error) or "CK_Urun_StokAdedi" in str(error):
             raise HTTPException(status_code=409, detail="Yetersiz stok.")
         raise
 

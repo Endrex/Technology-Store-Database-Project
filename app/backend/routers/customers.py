@@ -99,6 +99,6 @@ def delete_customer(customer_id: int, connection=Depends(get_db),
     if customer_repository.count_sales(connection, customer_id) > 0:
         raise HTTPException(status_code=409, detail="Satışı olan müşteri silinemez.")
 
-    archive_repository.set_deleting_user(connection, user.KullaniciAdi)
     customer_repository.delete_customer(connection, customer_id)
+    archive_repository.set_customer_deleter(connection, customer_id, user.KullaniciAdi)
     connection.commit()

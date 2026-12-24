@@ -162,10 +162,12 @@ istekte veritabanından okunduğu için değişiklik yeniden giriş gerektirmede
 │   ├── 05_viewlar/           2 view
 │   ├── 06_referans_veri.sql  Roller
 │   ├── 07_ornek_veri.sql     Demo verisi
+│   ├── guncelleme/           db_guncelle.py'nin kullandığı betik
 │   └── testler/              Kısıt, trigger ve procedure testleri
-├── docs/                     ER diyagramı, şema, örnek içe aktarma dosyaları, örnek raporlar
+├── docs/                     Sunum rehberi, ER diyagramı, şema, örnek içe aktarma dosyaları, örnek raporlar
 ├── scripts/
 │   ├── db_kur.py             Veritabanını sıfırdan kurar
+│   ├── db_guncelle.py        Kurulu veritabanını kayıtları koruyarak günceller
 │   └── create_admin.py       İlk kullanıcıyı oluşturur
 ├── requirements.txt
 └── .env.example
@@ -288,6 +290,15 @@ python scripts/db_kur.py
 procedure'ler, view'lar, roller ve örnek veri.
 
 > ⚠️ Var olan `TeknolojiMagazasi` veritabanını silip yeniden oluşturur.
+
+Veritabanı zaten kuruluysa ve içindeki kayıtlar (kullanıcılar, satışlar vb.) korunacaksa bunun yerine:
+
+```powershell
+python scripts/db_guncelle.py
+```
+
+Yalnızca trigger, procedure ve view'lar yenilenir; tablolara ve kayıtlara
+dokunulmaz. Eski sürümden alınmış bir yedeğe dönülürse bu betik bir kez daha çalıştırılmalıdır.
 
 ### 4. İlk kullanıcıyı oluştur
 

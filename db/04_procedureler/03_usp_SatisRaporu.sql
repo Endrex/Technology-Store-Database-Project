@@ -1,40 +1,32 @@
--- 03_usp_SatisRaporu.sql : R3 Satis raporu
--- Tarih bos birakilirsa o taraf sinirsiz. Bitis gunu de dahil (o gunun tum satislari gelir).
--- @MusteriAdi "Ad Soyad" icinde herhangi bir yerde aranir (orn. 'Ayse', 'Yilmaz', 'Ayse Yil').
--- Bitis tarihi baslangictan onceyse 50005 hatasi verir.
-CREATE OR ALTER PROCEDURE dbo.usp_SatisRaporu
+-- 03_usp_SatisRaporu.sql : R3 Satis raporu (tarih araligina ve musteri adina gore)
+-- Bos birakilan parametre filtrelenmez. Baslangic ve bitis gunleri rapora dahildir.
+-- Ornek: EXEC usp_SatisRaporu '2026-12-01', '2026-12-31', 'Ayse'
+CREATE PROCEDURE dbo.usp_SatisRaporu
     @BaslangicTarihi DATE          = NULL,
     @BitisTarihi     DATE          = NULL,
     @MusteriAdi      NVARCHAR(101) = NULL
 AS
-BEGIN
     SET NOCOUNT ON;
 
-    IF @BaslangicTarihi IS NOT NULL AND @BitisTarihi IS NOT NULL AND @BitisTarihi < @BaslangicTarihi
-        THROW 50005, N'Bitiş tarihi başlangıç tarihinden önce olamaz.', 1;
+    IF (@BitisTarihi < @BaslangicTarihi)
+    BEGIN
+        RAISERROR(N'Bitiş tarihi başlangıç tarihinden önce olamaz.', 16, 1);
+        RETURN;
+    END
 
-    -- bosluklari kirp, bos metni NULL yap; % _ [ karakterlerini normal karaktere cevir
-    DECLARE @MusteriKalip NVARCHAR(400) = NULLIF(LTRIM(RTRIM(@MusteriAdi)), N'');
-    SET @MusteriKalip = REPLACE(REPLACE(REPLACE(@MusteriKalip, N'[', N'[[]'), N'%', N'[%]'), N'_', N'[_]');
-
+    -- CAST(... AS DATE): saati atar, sadece gunler karsilastirilir
     SELECT s.SatisID,
            s.SatisTarihi,
-           m.Ad + N' ' + m.Soyad AS Musteri,
-           k.AdSoyad             AS Satici,
+           m.Ad + ' ' + m.Soyad AS Musteri,
+           k.AdSoyad            AS Satici,
            s.OdemeTipi,
-           ISNULL(d.UrunSayisi, 0) AS UrunSayisi,   -- satistaki toplam urun adedi
+           ISNULL((SELECT SUM(sd.Adet) FROM dbo.SatisDetay sd WHERE sd.SatisID = s.SatisID), 0) AS UrunSayisi,
            s.ToplamTutar
     FROM dbo.Satis s
-    JOIN dbo.Musteri  m ON m.MusteriID   = s.MusteriID
-    JOIN dbo.Kullanici k ON k.KullaniciID = s.KullaniciID
-    OUTER APPLY (SELECT SUM(sd.Adet) AS UrunSayisi
-                 FROM dbo.SatisDetay sd
-                 WHERE sd.SatisID = s.SatisID) d
-    WHERE (@BaslangicTarihi IS NULL OR s.SatisTarihi >= @BaslangicTarihi)
-      -- saati at, sadece gunu karsilastir: bitis gunu 23:59'daki satis da dahil olur
-      AND (@BitisTarihi     IS NULL OR CAST(s.SatisTarihi AS DATE) <= @BitisTarihi)
-      AND (@MusteriKalip    IS NULL OR (m.Ad + N' ' + m.Soyad) LIKE N'%' + @MusteriKalip + N'%')
-    ORDER BY s.SatisTarihi DESC, s.SatisID DESC
-    OPTION (RECOMPILE);
-END
+    INNER JOIN dbo.Musteri   m ON m.MusteriID   = s.MusteriID
+    INNER JOIN dbo.Kullanici k ON k.KullaniciID = s.KullaniciID
+    WHERE CAST(s.SatisTarihi AS DATE) >= ISNULL(@BaslangicTarihi, s.SatisTarihi)
+      AND CAST(s.SatisTarihi AS DATE) <= ISNULL(@BitisTarihi, s.SatisTarihi)
+      AND m.Ad + ' ' + m.Soyad LIKE '%' + ISNULL(@MusteriAdi, '') + '%'
+    ORDER BY s.SatisTarihi DESC, s.SatisID DESC;
 GO

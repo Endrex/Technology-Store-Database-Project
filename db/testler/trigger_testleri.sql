@@ -1,4 +1,4 @@
--- trigger_testleri.sql : 5 trigger'in testleri (Asama 3)
+-- trigger_testleri.sql : trigger testleri (Asama 3)
 -- SSMS'te F5, sonuclar Messages'ta (GECTI / KALDI). Her test kendi verisini ekler, sonda ROLLBACK.
 -- db_kur.py bu klasoru calistirmaz!!!!
 -- Test verisi: @u1 (fiyat 100, stok 5), @u2 (fiyat 50, stok 10), @mu musteri, @s1 ve @s2 bos satis
@@ -92,7 +92,7 @@ BEGIN CATCH
 END CATCH
 GO
 
--- T6a: Stoktan fazla adet -> 50001, transaction geri alinir (hicbir sey yazilmaz)
+-- T6a: Stoktan fazla adet -> "Yetersiz stok" hatasi, transaction geri alinir (hicbir sey yazilmaz)
 BEGIN TRY
     BEGIN TRAN;
     DECLARE @u1 INT, @u2 INT, @mu INT, @s1 INT, @s2 INT;
@@ -105,15 +105,15 @@ BEGIN TRY
 END TRY
 BEGIN CATCH
     -- @@TRANCOUNT = 0: trigger transaction'i geri aldi, eklenen hicbir sey kalmadi
-    IF ERROR_NUMBER() = 50001 AND @@TRANCOUNT = 0
-        PRINT N'GECTI  T6a  Stoktan fazla adet (6 > 5): 50001, islem geri alindi';
+    IF ERROR_MESSAGE() LIKE N'%Yetersiz stok%' AND @@TRANCOUNT = 0
+        PRINT N'GECTI  T6a  Stoktan fazla adet (6 > 5): hata verdi, islem geri alindi';
     ELSE
-        PRINT CONCAT(N'KALDI  T6a  Beklenen 50001, gelen ', ERROR_NUMBER(), N': ', ERROR_MESSAGE());
+        PRINT CONCAT(N'KALDI  T6a  Beklenen "Yetersiz stok", gelen ', ERROR_NUMBER(), N': ', ERROR_MESSAGE());
     IF @@TRANCOUNT > 0 ROLLBACK;
 END CATCH
 GO
 
--- T6b: Satirlar tek tek yetiyor ama toplamda stok yetmiyor (3 + 3 > 5) -> 50001
+-- T6b: Satirlar tek tek yetiyor ama toplamda stok yetmiyor (3 + 3 > 5) -> "Yetersiz stok" hatasi
 BEGIN TRY
     BEGIN TRAN;
     DECLARE @u1 INT, @u2 INT, @mu INT, @s1 INT, @s2 INT;
@@ -125,10 +125,10 @@ BEGIN TRY
     ROLLBACK;
 END TRY
 BEGIN CATCH
-    IF ERROR_NUMBER() = 50001 AND @@TRANCOUNT = 0
-        PRINT N'GECTI  T6b  Toplamda yetersiz stok (3 + 3 > 5): 50001, islem geri alindi';
+    IF ERROR_MESSAGE() LIKE N'%Yetersiz stok%' AND @@TRANCOUNT = 0
+        PRINT N'GECTI  T6b  Toplamda yetersiz stok (3 + 3 > 5): hata verdi, islem geri alindi';
     ELSE
-        PRINT CONCAT(N'KALDI  T6b  Beklenen 50001, gelen ', ERROR_NUMBER(), N': ', ERROR_MESSAGE());
+        PRINT CONCAT(N'KALDI  T6b  Beklenen "Yetersiz stok", gelen ', ERROR_NUMBER(), N': ', ERROR_MESSAGE());
     IF @@TRANCOUNT > 0 ROLLBACK;
 END CATCH
 GO
@@ -136,7 +136,7 @@ GO
 PRINT N'===== trg_Urun_Sil / trg_Musteri_Sil =====';
 GO
 
--- T7a: Satisi olan urun silinemez -> 50003
+-- T7a: Satisi olan urun silinemez -> "ürün silinemez" hatasi
 BEGIN TRY
     BEGIN TRAN;
     DECLARE @u1 INT, @u2 INT, @mu INT, @s1 INT, @s2 INT;
@@ -149,15 +149,15 @@ BEGIN TRY
     ROLLBACK;
 END TRY
 BEGIN CATCH
-    IF ERROR_NUMBER() = 50003 AND @@TRANCOUNT = 0
-        PRINT N'GECTI  T7a  Satisi olan urun silinemedi: 50003';
+    IF ERROR_MESSAGE() LIKE N'%ürün silinemez%' AND @@TRANCOUNT = 0
+        PRINT N'GECTI  T7a  Satisi olan urun silinemedi: hata verdi';
     ELSE
-        PRINT CONCAT(N'KALDI  T7a  Beklenen 50003, gelen ', ERROR_NUMBER(), N': ', ERROR_MESSAGE());
+        PRINT CONCAT(N'KALDI  T7a  Beklenen "ürün silinemez", gelen ', ERROR_NUMBER(), N': ', ERROR_MESSAGE());
     IF @@TRANCOUNT > 0 ROLLBACK;
 END CATCH
 GO
 
--- T7b: Satisi olan musteri silinemez -> 50002
+-- T7b: Satisi olan musteri silinemez -> "müşteri silinemez" hatasi
 BEGIN TRY
     BEGIN TRAN;
     DECLARE @u1 INT, @u2 INT, @mu INT, @s1 INT, @s2 INT;
@@ -169,16 +169,16 @@ BEGIN TRY
     ROLLBACK;
 END TRY
 BEGIN CATCH
-    IF ERROR_NUMBER() = 50002 AND @@TRANCOUNT = 0
-        PRINT N'GECTI  T7b  Satisi olan musteri silinemedi: 50002';
+    IF ERROR_MESSAGE() LIKE N'%müşteri silinemez%' AND @@TRANCOUNT = 0
+        PRINT N'GECTI  T7b  Satisi olan musteri silinemedi: hata verdi';
     ELSE
-        PRINT CONCAT(N'KALDI  T7b  Beklenen 50002, gelen ', ERROR_NUMBER(), N': ', ERROR_MESSAGE());
+        PRINT CONCAT(N'KALDI  T7b  Beklenen "müşteri silinemez", gelen ', ERROR_NUMBER(), N': ', ERROR_MESSAGE());
     IF @@TRANCOUNT > 0 ROLLBACK;
 END CATCH
 GO
 
 -- T8: Satissiz urun arsive yazilir, kampanya baglantisi temizlenir, Urun'dan silinir.
---     SilenKullanici, backend'in SESSION_CONTEXT ile verdigi addir (K21).
+--     SilenKullanici'yi backend silmeden hemen sonra UPDATE ile yazar; burada ayni islem denenir.
 BEGIN TRY
     BEGIN TRAN;
     DECLARE @u1 INT, @u2 INT, @mu INT, @s1 INT, @s2 INT, @kmp INT;
@@ -188,8 +188,8 @@ BEGIN TRY
     SET @kmp = SCOPE_IDENTITY();
     INSERT dbo.UrunKampanya (UrunID, KampanyaID) VALUES (@u2, @kmp);
 
-    EXEC sp_set_session_context @key = N'KullaniciAdi', @value = N'_test_admin';
     DELETE dbo.Urun WHERE UrunID = @u2;
+    UPDATE dbo.SilinmisUrunKayitlari SET SilenKullanici = N'_test_admin' WHERE UrunID = @u2;
 
     IF EXISTS (SELECT 1 FROM dbo.SilinmisUrunKayitlari
                WHERE UrunID = @u2 AND UrunAdi = N'_Test Urun 2' AND StokAdedi = 10 AND SilenKullanici = N'_test_admin')
@@ -204,7 +204,6 @@ BEGIN CATCH
     IF @@TRANCOUNT > 0 ROLLBACK;
     PRINT N'KALDI  T8   Beklenmeyen hata: ' + ERROR_MESSAGE();
 END CATCH
-EXEC sp_set_session_context @key = N'KullaniciAdi', @value = NULL;
 GO
 
 -- T9: Satissiz musteri telefonlariyla arsive yazilir, telefonlari ve kendisi silinir
@@ -218,8 +217,8 @@ BEGIN TRY
 
     DELETE dbo.Musteri WHERE MusteriID = @m2;
 
-    -- STRING_AGG sirasi garanti degil; iki numaranin da metinde olmasi yeterli
     DECLARE @tel VARCHAR(500) = (SELECT Telefonlar FROM dbo.SilinmisMusteriKayitlari WHERE MusteriID = @m2);
+    -- STRING_AGG sirasi garanti degil; iki numaranin da metinde olmasi yeterli
     IF CHARINDEX('5551112233', @tel) > 0 AND CHARINDEX('5554445566', @tel) > 0
        AND NOT EXISTS (SELECT 1 FROM dbo.Musteri WHERE MusteriID = @m2)
        AND NOT EXISTS (SELECT 1 FROM dbo.MusteriTelefon WHERE MusteriID = @m2)
@@ -283,7 +282,7 @@ BEGIN CATCH
 END CATCH
 GO
 
--- G3: Adet artisina stok yetmiyorsa -> 50001
+-- G3: Adet artisina stok yetmiyorsa -> "Yetersiz stok" hatasi
 BEGIN TRY
     BEGIN TRAN;
     DECLARE @u1 INT, @u2 INT, @mu INT, @s1 INT, @s2 INT;
@@ -296,10 +295,10 @@ BEGIN TRY
     ROLLBACK;
 END TRY
 BEGIN CATCH
-    IF ERROR_NUMBER() = 50001 AND @@TRANCOUNT = 0
-        PRINT N'GECTI  G3   Adet 2 -> 9 (stokta 3 kaldi): 50001, islem geri alindi';
+    IF ERROR_MESSAGE() LIKE N'%Yetersiz stok%' AND @@TRANCOUNT = 0
+        PRINT N'GECTI  G3   Adet 2 -> 9 (stokta 3 kaldi): hata verdi, islem geri alindi';
     ELSE
-        PRINT CONCAT(N'KALDI  G3   Beklenen 50001, gelen ', ERROR_NUMBER(), N': ', ERROR_MESSAGE());
+        PRINT CONCAT(N'KALDI  G3   Beklenen "Yetersiz stok", gelen ', ERROR_NUMBER(), N': ', ERROR_MESSAGE());
     IF @@TRANCOUNT > 0 ROLLBACK;
 END CATCH
 GO
@@ -327,7 +326,7 @@ BEGIN CATCH
 END CATCH
 GO
 
--- G5: Satir anahtari (UrunID) degistirilemez -> 50004
+-- G5: Satir anahtari (UrunID) degistirilemez -> "değiştirilemez" hatasi
 BEGIN TRY
     BEGIN TRAN;
     DECLARE @u1 INT, @u2 INT, @mu INT, @s1 INT, @s2 INT;
@@ -340,10 +339,10 @@ BEGIN TRY
     ROLLBACK;
 END TRY
 BEGIN CATCH
-    IF ERROR_NUMBER() = 50004 AND @@TRANCOUNT = 0
-        PRINT N'GECTI  G5   UrunID degistirilemedi: 50004';
+    IF ERROR_MESSAGE() LIKE N'%değiştirilemez%' AND @@TRANCOUNT = 0
+        PRINT N'GECTI  G5   UrunID degistirilemedi: hata verdi';
     ELSE
-        PRINT CONCAT(N'KALDI  G5   Beklenen 50004, gelen ', ERROR_NUMBER(), N': ', ERROR_MESSAGE());
+        PRINT CONCAT(N'KALDI  G5   Beklenen "değiştirilemez", gelen ', ERROR_NUMBER(), N': ', ERROR_MESSAGE());
     IF @@TRANCOUNT > 0 ROLLBACK;
 END CATCH
 GO

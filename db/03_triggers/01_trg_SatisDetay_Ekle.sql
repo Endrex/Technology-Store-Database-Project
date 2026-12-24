@@ -1,50 +1,28 @@
--- 01_trg_SatisDetay_Ekle.sql : FOR INSERT (cekirdek trigger)
--- FOR ile AFTER SQL Server'da aynidir; odev "For ve Instead Of" dedigi icin burada FOR yazildi.
--- 1) Urun.StokAdedi eklenen adet kadar azalir; stok yetmiyorsa hic dusulmez
--- 2) Satis.ToplamTutar eklenen satirlarin Adet * BirimFiyat toplami kadar artar
--- Ayni satista ayni urun iki satir olamaz (PK), ama toplu eklemede farkli satislar ayni urunu
--- icerebilir; bu yuzden adetler UrunID bazinda toplanir.
--- Stok kontrolu ve dusme tek UPDATE'te yapilir (WHERE StokAdedi >= ToplamAdet). UPDATE satiri
--- kilitledigi icin ayni anda gelen ikinci satis birincinin bitmesini bekler ve guncel stogu gorur.
--- Yetersiz stokta transaction geri alinir ve THROW 50001 firlatilir.
-CREATE OR ALTER TRIGGER dbo.trg_SatisDetay_Ekle
+-- 01_trg_SatisDetay_Ekle.sql : FOR INSERT
+-- Satisa urun eklenince: stok yetiyor mu bakar, stogu dusurur, satisin toplamini hesaplar.
+-- Tek INSERT ile birden cok satir eklenebilir; bu yuzden adetler SUM ile toplanir.
+CREATE TRIGGER dbo.trg_SatisDetay_Ekle
 ON dbo.SatisDetay
 FOR INSERT
 AS
-BEGIN
     SET NOCOUNT ON;
 
-    IF NOT EXISTS (SELECT 1 FROM inserted) RETURN;
-
-    DECLARE @Istenen TABLE (UrunID INT PRIMARY KEY, ToplamAdet INT NOT NULL);
-    DECLARE @UrunSayisi INT, @DusulenUrunSayisi INT;
-
-    INSERT INTO @Istenen (UrunID, ToplamAdet)
-    SELECT UrunID, SUM(Adet)
-    FROM inserted
-    GROUP BY UrunID;
-
-    SET @UrunSayisi = @@ROWCOUNT;
-
-    UPDATE u
-    SET    u.StokAdedi = u.StokAdedi - i.ToplamAdet
-    FROM   dbo.Urun u
-    JOIN   @Istenen i ON i.UrunID = u.UrunID
-    WHERE  u.StokAdedi >= i.ToplamAdet;
-
-    SET @DusulenUrunSayisi = @@ROWCOUNT;
-
-    -- Stogu yetmeyen urun varsa onun satiri guncellenmemistir
-    IF @DusulenUrunSayisi < @UrunSayisi
+    -- 1) Stok, istenen adetten azsa islemi geri al
+    IF EXISTS (SELECT * FROM dbo.Urun
+               WHERE StokAdedi < (SELECT SUM(i.Adet) FROM inserted i WHERE i.UrunID = Urun.UrunID))
     BEGIN
-        IF @@TRANCOUNT > 0 ROLLBACK TRANSACTION;
-        THROW 50001, N'Yetersiz stok.', 1;
-    END;
+        ROLLBACK;
+        RAISERROR(N'Yetersiz stok.', 16, 1);
+        RETURN;
+    END
 
-    UPDATE s
-    SET    s.ToplamTutar = s.ToplamTutar + t.Tutar
-    FROM   dbo.Satis s
-    JOIN  (SELECT SatisID, SUM(Adet * BirimFiyat) AS Tutar FROM inserted GROUP BY SatisID) t
-           ON t.SatisID = s.SatisID;
-END
+    -- 2) Stogu dusur
+    UPDATE dbo.Urun
+    SET StokAdedi = StokAdedi - (SELECT SUM(i.Adet) FROM inserted i WHERE i.UrunID = Urun.UrunID)
+    WHERE UrunID IN (SELECT UrunID FROM inserted);
+
+    -- 3) Satisin toplam tutarini satirlarindan hesapla
+    UPDATE dbo.Satis
+    SET ToplamTutar = (SELECT SUM(sd.Adet * sd.BirimFiyat) FROM dbo.SatisDetay sd WHERE sd.SatisID = Satis.SatisID)
+    WHERE SatisID IN (SELECT SatisID FROM inserted);
 GO

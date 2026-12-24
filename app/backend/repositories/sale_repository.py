@@ -9,7 +9,7 @@ def get_best_discount(connection, product_id: int):
         FROM dbo.UrunKampanya AS uk
         JOIN dbo.Kampanya AS k ON k.KampanyaID = uk.KampanyaID
         WHERE uk.UrunID = ?
-          AND CAST(SYSDATETIME() AS DATE) BETWEEN k.BaslangicTarihi AND k.BitisTarihi
+          AND CAST(GETDATE() AS DATE) BETWEEN k.BaslangicTarihi AND k.BitisTarihi
         """,
         product_id,
     )
@@ -25,7 +25,7 @@ def list_discounts(connection):
         FROM dbo.Urun AS u
         JOIN dbo.UrunKampanya AS uk ON uk.UrunID = u.UrunID
         JOIN dbo.Kampanya AS k ON k.KampanyaID = uk.KampanyaID
-        WHERE CAST(SYSDATETIME() AS DATE) BETWEEN k.BaslangicTarihi AND k.BitisTarihi
+        WHERE CAST(GETDATE() AS DATE) BETWEEN k.BaslangicTarihi AND k.BitisTarihi
         GROUP BY u.UrunID, u.Fiyat
         """
     )

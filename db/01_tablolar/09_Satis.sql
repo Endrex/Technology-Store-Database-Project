@@ -3,7 +3,7 @@ CREATE TABLE dbo.Satis (
     SatisID     INT IDENTITY(1,1) NOT NULL,
     MusteriID   INT               NOT NULL,
     KullaniciID INT               NOT NULL,
-    SatisTarihi DATETIME2(0)      NOT NULL CONSTRAINT DF_Satis_SatisTarihi DEFAULT SYSDATETIME(),
+    SatisTarihi DATETIME2(0)      NOT NULL CONSTRAINT DF_Satis_SatisTarihi DEFAULT GETDATE(),
     OdemeTipi   NVARCHAR(20)      NOT NULL,
     ToplamTutar DECIMAL(12,2)     NOT NULL CONSTRAINT DF_Satis_ToplamTutar DEFAULT 0,
     CONSTRAINT PK_Satis             PRIMARY KEY (SatisID),

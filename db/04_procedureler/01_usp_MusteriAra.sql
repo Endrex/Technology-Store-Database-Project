@@ -1,30 +1,19 @@
--- 01_usp_MusteriAra.sql : R1 Musteri arama
--- Ad / Soyad bos birakilirsa o alana gore filtrelenmez. "Ay" yazilinca "Ay" ile baslayanlar gelir.
--- Kullanici % _ [ yazarsa bunlar joker degil, normal karakter olarak aranir.
-CREATE OR ALTER PROCEDURE dbo.usp_MusteriAra
+-- 01_usp_MusteriAra.sql : R1 Musteri arama (ada, soyada ya da ikisine gore)
+-- Bos birakilan parametre filtrelenmez: ISNULL ile '' olur ve LIKE '%' herkesi getirir.
+-- Ornek: EXEC usp_MusteriAra 'Ay'          -> Ayse, Ayten
+--        EXEC usp_MusteriAra @Soyad = 'Ka' -> Mehmet Kaya
+CREATE PROCEDURE dbo.usp_MusteriAra
     @Ad    NVARCHAR(50) = NULL,
     @Soyad NVARCHAR(50) = NULL
 AS
-BEGIN
     SET NOCOUNT ON;
 
-    -- bosluklari kirp, bos metni NULL yap (200: asagidaki degisiklikle metin uzayabilir)
-    DECLARE @AdKalip    NVARCHAR(200) = NULLIF(LTRIM(RTRIM(@Ad)),    N'');
-    DECLARE @SoyadKalip NVARCHAR(200) = NULLIF(LTRIM(RTRIM(@Soyad)), N'');
-
-    -- % _ [ karakterlerini LIKE icin normal karaktere cevir ([ once degismeli)
-    SET @AdKalip    = REPLACE(REPLACE(REPLACE(@AdKalip,    N'[', N'[[]'), N'%', N'[%]'), N'_', N'[_]');
-    SET @SoyadKalip = REPLACE(REPLACE(REPLACE(@SoyadKalip, N'[', N'[[]'), N'%', N'[%]'), N'_', N'[_]');
-
+    -- STRING_AGG: SUM gibi bir gruplama fonksiyonu; telefonlari virgulle birlestirir
     SELECT m.MusteriID, m.Ad, m.Soyad, m.Email, m.Il, m.Ilce,
-           (SELECT STRING_AGG(t.Telefon, ', ')
-            FROM dbo.MusteriTelefon t
-            WHERE t.MusteriID = m.MusteriID) AS Telefonlar,   -- telefonlar tek sutunda
+           (SELECT STRING_AGG(t.Telefon, ', ') FROM dbo.MusteriTelefon t WHERE t.MusteriID = m.MusteriID) AS Telefonlar,
            m.KayitTarihi
     FROM dbo.Musteri m
-    WHERE (@AdKalip    IS NULL OR m.Ad    LIKE @AdKalip    + N'%')
-      AND (@SoyadKalip IS NULL OR m.Soyad LIKE @SoyadKalip + N'%')
-    ORDER BY m.Ad, m.Soyad, m.MusteriID
-    OPTION (RECOMPILE);   -- her aramada parametreye gore plan secilsin (index kullanilabilsin)
-END
+    WHERE m.Ad    LIKE ISNULL(@Ad, '')    + '%'
+      AND m.Soyad LIKE ISNULL(@Soyad, '') + '%'
+    ORDER BY m.Ad, m.Soyad, m.MusteriID;
 GO

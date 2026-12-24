@@ -74,6 +74,6 @@ def delete_product(product_id: int, connection=Depends(get_db),
     if product_repository.count_sales(connection, product_id) > 0:
         raise HTTPException(status_code=409, detail="Satışı olan ürün silinemez.")
 
-    archive_repository.set_deleting_user(connection, user.KullaniciAdi)
     product_repository.delete_product(connection, product_id)
+    archive_repository.set_product_deleter(connection, product_id, user.KullaniciAdi)
     connection.commit()

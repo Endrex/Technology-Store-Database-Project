@@ -9,7 +9,7 @@ CREATE TABLE dbo.SilinmisMusteriKayitlari (
     Il               NVARCHAR(50)      NOT NULL,
     Ilce             NVARCHAR(50)      NOT NULL,
     KayitTarihi      DATETIME2(0)      NOT NULL,
-    SilinmeTarihi    DATETIME2(0)      NOT NULL CONSTRAINT DF_SilinmisMusteri_SilinmeTarihi DEFAULT SYSDATETIME(),
+    SilinmeTarihi    DATETIME2(0)      NOT NULL CONSTRAINT DF_SilinmisMusteri_SilinmeTarihi DEFAULT GETDATE(),
     SilenKullanici   NVARCHAR(128)     NULL     CONSTRAINT DF_SilinmisMusteri_SilenKullanici DEFAULT SUSER_SNAME(),
     CONSTRAINT PK_SilinmisMusteriKayitlari PRIMARY KEY (SilinenMusteriID)
 );

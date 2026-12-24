@@ -1,10 +1,21 @@
 # Silme arsivi ile ilgili SQL sorgulari.
 
-def set_deleting_user(connection, username: str):
-    """Silen kullanicinin adini SQL Server'a bildirir.
-    Silme trigger'lari bu adi okuyup arsivdeki SilenKullanici sutununa yazar."""
+def set_product_deleter(connection, product_id: int, username: str):
+    """Trigger'in arsive yazdigi urune, silen uygulama kullanicisinin adini yazar."""
     cursor = connection.cursor()
-    cursor.execute("EXEC sp_set_session_context N'KullaniciAdi', ?", username)
+    cursor.execute(
+        "UPDATE dbo.SilinmisUrunKayitlari SET SilenKullanici = ? WHERE UrunID = ?",
+        username, product_id,
+    )
+
+
+def set_customer_deleter(connection, customer_id: int, username: str):
+    """Trigger'in arsive yazdigi musteriye, silen uygulama kullanicisinin adini yazar."""
+    cursor = connection.cursor()
+    cursor.execute(
+        "UPDATE dbo.SilinmisMusteriKayitlari SET SilenKullanici = ? WHERE MusteriID = ?",
+        username, customer_id,
+    )
 
 
 def list_deleted_products(connection):
