@@ -166,8 +166,7 @@ istekte veritabanından okunduğu için değişiklik yeniden giriş gerektirmede
 │   └── testler/              Kısıt, trigger ve procedure testleri
 ├── docs/                     Sunum rehberi, ER diyagramı, şema, örnek içe aktarma dosyaları, örnek raporlar
 ├── scripts/
-│   ├── db_kur.py             Veritabanını sıfırdan kurar
-│   ├── db_guncelle.py        Kurulu veritabanını kayıtları koruyarak günceller
+│   ├── db_kur.py             Veritabanını sıfırdan kurar.
 │   └── create_admin.py       İlk kullanıcıyı oluşturur
 ├── requirements.txt
 └── .env.example
