@@ -3,7 +3,8 @@
 //        GET  /api/sales/{id}  (satış + ürün satırları)
 //        GET  /api/sales/discounts  (bugün indirimde olan ürünlerin indirimli fiyatları)
 //        POST /api/sales       gövde: { MusteriID, OdemeTipi, Satirlar: [{ UrunID, Adet }] }
-// Satış silinmez ve değiştirilmez (backend'de böyle uç yok).
+//        PUT    /api/sales/{id}/lines/{urunId}  gövde: { Adet }  (trg_SatisDetay_Guncelle çalışır)
+//        DELETE /api/sales/{id}/lines/{urunId}  ürünü satıştan çıkarır (trg_SatisDetay_Sil çalışır)
 // Fiyat GÖNDERİLMEZ: birim fiyatı ve kampanya indirimini backend belirler.
 
 const PAYMENT_TYPES = { Nakit: "Nakit", KrediKarti: "Kredi Kartı", Havale: "Havale" }; // Veritabanı değeri -> ekrandaki ad
@@ -27,6 +28,7 @@ const saleRows = document.getElementById("sale-rows");
 
 const detailDialog = document.getElementById("sale-detail");
 
+let user = null;   // Giriş yapan kullanıcı ve yetkileri
 let products = []; // Ürün listesi (fiyat ve stok bilgisiyle)
 let cart = [];     // Sepet: [{ UrunID, UrunAdi, Fiyat, SatisFiyati, Adet }]
 
@@ -199,18 +201,74 @@ function showDetail(sale) {
     "Ödeme: " + (PAYMENT_TYPES[sale.OdemeTipi] || sale.OdemeTipi),
   ].join("\n");
 
+  detailDialog.querySelector(".dialog-message").hidden = true; // Önceki hata mesajı kalmasın
+  const canUpdate = can(user, "GuncellemeYetkisi");
+  const canDelete = can(user, "SilmeYetkisi");
+  document.getElementById("detail-actions").hidden = !canUpdate && !canDelete; // Yetki yoksa sütun görünmez
+
   const rows = document.getElementById("detail-rows");
   rows.replaceChildren();
   for (const line of sale.Satirlar) {
     const row = document.createElement("tr");
     addCell(row, line.UrunAdi);
-    addCell(row, line.Adet);
+    const quantityCell = addCell(row, line.Adet);
     addCell(row, formatMoney(line.BirimFiyat)); // Satış anındaki fiyat (indirim uygulanmış olabilir)
     addCell(row, formatMoney(line.SatirTutari));
+    if (canUpdate || canDelete) {
+      const actions = addCell(row, "");
+      if (canUpdate) addButton(actions, "Adet Değiştir", () => startQuantityEdit(sale, line, quantityCell, actions));
+      if (canDelete) addButton(actions, "Sil", () => deleteLine(sale.SatisID, line), "danger");
+    }
     rows.appendChild(row);
   }
   document.getElementById("detail-total").textContent = formatMoney(sale.ToplamTutar);
-  detailDialog.showModal(); // Pencereyi aç, arka planı kilitle
+  if (!detailDialog.open) detailDialog.showModal(); // Pencereyi aç, arka planı kilitle
+}
+
+// Adet hücresini sayı kutusuna, butonları Kaydet / Vazgeç'e çevirir
+function startQuantityEdit(sale, line, quantityCell, actions) {
+  const input = document.createElement("input");
+  input.type = "number";
+  input.min = 1;
+  input.value = line.Adet;
+  input.addEventListener("keydown", (event) => {
+    if (event.key === "Enter") saveQuantity(sale.SatisID, line, input.value);
+  });
+  quantityCell.replaceChildren(input);
+
+  actions.replaceChildren();
+  addButton(actions, "Kaydet", () => saveQuantity(sale.SatisID, line, input.value));
+  addButton(actions, "Vazgeç", () => showDetail(sale)); // Tabloyu eski haliyle yeniden çiz
+  input.select(); // İmleç kutuda, eski sayı seçili: doğrudan yazılabilir
+}
+
+// Yeni adedi kaydeder; stoğu ve toplamı trigger düzeltir
+async function saveQuantity(saleId, line, value) {
+  const quantity = Number(value);
+  if (!Number.isInteger(quantity) || quantity < 1) {
+    showMessage(message, "Adet en az 1 olan tam sayı olmalı.", true);
+    return;
+  }
+  await saveLine(saleId, line, { method: "PUT", json: { Adet: quantity } });
+}
+
+// Ürünü satıştan çıkarır; adedi trigger stoğa geri ekler
+async function deleteLine(saleId, line) {
+  if (!confirm('"' + line.UrunAdi + '" satıştan çıkarılsın mı? ' + line.Adet + " adet stoğa geri eklenir.")) return;
+  await saveLine(saleId, line, { method: "DELETE" });
+}
+
+// İsteği gönderir; cevapta satışın yeni hali gelir, pencere ve liste yenilenir
+async function saveLine(saleId, line, options) {
+  try {
+    const sale = await apiRequest("/api/sales/" + saleId + "/lines/" + line.UrunID, options);
+    showDetail(sale);
+    showMessage(message, "Satış güncellendi. Yeni toplam: " + formatMoney(sale.ToplamTutar), false);
+    await loadSales();
+    if (can(user, "EklemeYetkisi")) await loadProducts(); // Sepetteki stok bilgisi de değişti
+  } catch (error) {
+    showMessage(message, error.message, true); // ör. 409 "Yetersiz stok."
+  }
 }
 
 // ---------- Butonlar ve sayfa açılışı ----------
@@ -235,7 +293,7 @@ document.getElementById("clear-filter").addEventListener("click", () => {
 });
 
 async function initSales() {
-  const user = await loadLayout();
+  user = await loadLayout();
 
   if (can(user, "EklemeYetkisi")) {
     const customers = await apiRequest("/api/customers");

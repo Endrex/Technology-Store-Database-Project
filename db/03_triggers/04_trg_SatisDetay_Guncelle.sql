@@ -1,5 +1,6 @@
 -- 04_trg_SatisDetay_Guncelle.sql : AFTER UPDATE
 -- Satis satirinin adedi ya da fiyati degisince stogu ve satisin toplamini duzeltir.
+-- Uygulamada: Satislar > Detay > Adet Degistir.
 -- deleted: eski degerler, inserted: yeni degerler. Yeni stok = stok + eski adet - yeni adet
 CREATE TRIGGER dbo.trg_SatisDetay_Guncelle
 ON dbo.SatisDetay

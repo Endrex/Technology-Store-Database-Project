@@ -25,7 +25,7 @@ API'ye taşıyor.
 
 | Alan | Neler yapılabiliyor? |
 |---|---|
-| Satış | Sepetle çok ürünlü satış, kampanya indiriminin otomatik uygulanması, tarih ve müşteriye göre satış listesi, satış detayı |
+| Satış | Sepetle çok ürünlü satış, kampanya indiriminin otomatik uygulanması, tarih ve müşteriye göre satış listesi, satış detayı, satıştaki ürünün adedini değiştirme ve ürünü satıştan çıkarma |
 | Katalog | Ürün, kategori, marka ve kampanya ekleme / düzenleme / silme; kampanyaya ürün bağlama |
 | Müşteri | Birden çok telefonlu müşteri kaydı, ad / soyad ile arama |
 | Arşiv | Silinen ürün ve müşteriler, silen kullanıcı ve tarihle birlikte arşivde tutulur |
@@ -137,7 +137,7 @@ iki müşteriye yazılmasını engelliyor.
 | Calisan | ✓ | ✓ | ✓ | – | – |
 | Goruntuleyici | ✓ | – | – | – | – |
 
-Rollerin dört yetkisi Admin tarafından **Yetkiler** sayfasından değiştirilebilir. Yetkiler her
+Rollerin dört yetkisi (Admin rolü hariç) Admin tarafından **Yetkiler** sayfasından değiştirilebilir. Yetkiler her
 istekte veritabanından okunduğu için değişiklik yeniden giriş gerektirmeden geçerli olur.
 
 ---
@@ -162,7 +162,6 @@ istekte veritabanından okunduğu için değişiklik yeniden giriş gerektirmede
 │   ├── 05_viewlar/           2 view
 │   ├── 06_referans_veri.sql  Roller
 │   ├── 07_ornek_veri.sql     Demo verisi
-│   ├── guncelleme/           db_guncelle.py'nin kullandığı betik
 │   └── testler/              Kısıt, trigger ve procedure testleri
 ├── docs/                     Sunum rehberi, ER diyagramı, şema, örnek içe aktarma dosyaları, örnek raporlar
 ├── scripts/
@@ -289,15 +288,6 @@ python scripts/db_kur.py
 procedure'ler, view'lar, roller ve örnek veri.
 
 > ⚠️ Var olan `TeknolojiMagazasi` veritabanını silip yeniden oluşturur.
-
-Veritabanı zaten kuruluysa ve içindeki kayıtlar (kullanıcılar, satışlar vb.) korunacaksa bunun yerine:
-
-```powershell
-python scripts/db_guncelle.py
-```
-
-Yalnızca trigger, procedure ve view'lar yenilenir; tablolara ve kayıtlara
-dokunulmaz. Eski sürümden alınmış bir yedeğe dönülürse bu betik bir kez daha çalıştırılmalıdır.
 
 ### 4. İlk kullanıcıyı oluştur
 
