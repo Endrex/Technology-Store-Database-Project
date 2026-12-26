@@ -55,6 +55,24 @@ def add_sale_line(connection, sale_id: int, product_id: int, quantity: int, unit
     )
 
 
+def update_sale_line(connection, sale_id: int, product_id: int, quantity: int):
+    """Satirin adedini degistirir. trg_SatisDetay_Guncelle stogu ve toplami duzeltir."""
+    cursor = connection.cursor()
+    cursor.execute(
+        "UPDATE dbo.SatisDetay SET Adet = ? WHERE SatisID = ? AND UrunID = ?",
+        quantity, sale_id, product_id,
+    )
+
+
+def delete_sale_line(connection, sale_id: int, product_id: int):
+    """Urunu satistan cikarir. trg_SatisDetay_Sil adedi stoga geri ekler, toplami duzeltir."""
+    cursor = connection.cursor()
+    cursor.execute(
+        "DELETE FROM dbo.SatisDetay WHERE SatisID = ? AND UrunID = ?",
+        sale_id, product_id,
+    )
+
+
 def search_sales(connection, start_date, end_date, customer_name: str | None):
     """Satislari usp_SatisRaporu procedure'u ile listeler. None olan parametre filtrelenmez."""
     cursor = connection.cursor()

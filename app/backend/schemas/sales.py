@@ -17,6 +17,11 @@ class SaleIn(BaseModel):
     Satirlar: list[SaleLineIn] = Field(min_length=1)      # en az bir urun
 
 
+class SaleLineUpdate(BaseModel):
+    """Satis satirinin yeni adedi. Urun ve birim fiyat degistirilemez."""
+    Adet: int = Field(gt=0)
+
+
 class DiscountOut(BaseModel):
     """Bugun indirimde olan bir urun."""
     UrunID: int

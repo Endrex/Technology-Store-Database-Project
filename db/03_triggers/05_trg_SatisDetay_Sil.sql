@@ -1,6 +1,6 @@
 -- 05_trg_SatisDetay_Sil.sql : AFTER DELETE
 -- Satistan satir silinince adedi stoga geri ekler, satisin toplamini yeniden hesaplar.
--- (Uygulama satis silmez; bu trigger SSMS'ten yapilan silmelerde stogu dogru tutar.)
+-- Uygulamada: Satislar > Detay > Sil (urunu satistan cikarma).
 CREATE TRIGGER dbo.trg_SatisDetay_Sil
 ON dbo.SatisDetay
 AFTER DELETE

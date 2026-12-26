@@ -6,10 +6,10 @@ from fastapi import APIRouter, Depends, HTTPException
 from database import get_db
 from dependencies import require_permission
 from repositories import customer_repository, product_repository, sale_repository
-from schemas.sales import DiscountOut, SaleIn, SaleListItem, SaleOut
+from schemas.sales import DiscountOut, SaleIn, SaleLineUpdate, SaleListItem, SaleOut
 from services.sale_service import discounted_price, merge_lines
 
-# Satis silinmez ve degistirilmez: muhasebe ve stok gecmisi bozulmasin
+# Satisin tamami silinmez. Yalnizca satirin adedi duzeltilebilir ya da urun satistan cikarilabilir (iade)
 router = APIRouter(prefix="/api/sales", tags=["Sales"])
 
 
@@ -29,6 +29,12 @@ def get_sale_or_404(connection, sale_id: int) -> SaleOut:
         ToplamTutar=sale.ToplamTutar,
         Satirlar=sale_repository.list_sale_lines(connection, sale_id),
     )
+
+
+def check_line_exists(sale: SaleOut, product_id: int) -> None:
+    """Urun bu satista yoksa 404."""
+    if product_id not in [line.UrunID for line in sale.Satirlar]:
+        raise HTTPException(status_code=404, detail="Ürün bu satışta yok.")
 
 
 @router.get("", response_model=list[SaleListItem],
@@ -94,4 +100,39 @@ def create_sale(data: SaleIn, connection=Depends(get_db),
             raise HTTPException(status_code=409, detail="Yetersiz stok.")
         raise
 
+    return get_sale_or_404(connection, sale_id)
+
+
+@router.put("/{sale_id}/lines/{product_id}", response_model=SaleOut,
+            dependencies=[Depends(require_permission("GuncellemeYetkisi"))])
+def update_sale_line(sale_id: int, product_id: int, data: SaleLineUpdate,
+                     connection=Depends(get_db)):
+    """Satistaki bir urunun adedini degistirir. Birim fiyat satis gunundeki gibi kalir."""
+    sale = get_sale_or_404(connection, sale_id)
+    check_line_exists(sale, product_id)
+
+    try:
+        sale_repository.update_sale_line(connection, sale_id, product_id, data.Adet)
+        connection.commit()
+    except pyodbc.Error as error:
+        connection.rollback()
+        # trg_SatisDetay_Guncelle: adet artisina stok yetmiyorsa islemi geri alir
+        if "Yetersiz stok" in str(error) or "CK_Urun_StokAdedi" in str(error):
+            raise HTTPException(status_code=409, detail="Yetersiz stok.")
+        raise
+
+    return get_sale_or_404(connection, sale_id)
+
+
+@router.delete("/{sale_id}/lines/{product_id}", response_model=SaleOut,
+               dependencies=[Depends(require_permission("SilmeYetkisi"))])
+def delete_sale_line(sale_id: int, product_id: int, connection=Depends(get_db)):
+    """Bir urunu satistan cikarir (iade). Stogu trg_SatisDetay_Sil geri ekler."""
+    sale = get_sale_or_404(connection, sale_id)
+    check_line_exists(sale, product_id)
+    if len(sale.Satirlar) == 1:
+        raise HTTPException(status_code=409, detail="Satıştaki son ürün silinemez.")
+
+    sale_repository.delete_sale_line(connection, sale_id, product_id)
+    connection.commit()
     return get_sale_or_404(connection, sale_id)

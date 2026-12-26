@@ -25,7 +25,7 @@ API'ye taşıyor.
 
 | Alan | Neler yapılabiliyor? |
 |---|---|
-| Satış | Sepetle çok ürünlü satış, kampanya indiriminin otomatik uygulanması, tarih ve müşteriye göre satış listesi, satış detayı |
+| Satış | Sepetle çok ürünlü satış, kampanya indiriminin otomatik uygulanması, tarih ve müşteriye göre satış listesi, satış detayı, satıştaki ürünün adedini değiştirme ve ürünü satıştan çıkarma |
 | Katalog | Ürün, kategori, marka ve kampanya ekleme / düzenleme / silme; kampanyaya ürün bağlama |
 | Müşteri | Birden çok telefonlu müşteri kaydı, ad / soyad ile arama |
 | Arşiv | Silinen ürün ve müşteriler, silen kullanıcı ve tarihle birlikte arşivde tutulur |
